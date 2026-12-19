@@ -259,13 +259,10 @@ td.bad{color:var(--warn)}td.good{color:var(--ok)}
 main{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 @media(max-width:760px){.credit{left:50%;font-size:.72rem}}
 
-/* STSS-CURSOR-GLOW: แสงวิ่งตามเมาส์ (เฉพาะอุปกรณ์ที่มีเมาส์; ปิดเองเมื่อผู้ใช้ตั้งค่าลดการเคลื่อนไหว) */
-.cg,.cg-d{position:fixed;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .35s;will-change:transform}
-.cg{z-index:-1;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;background:radial-gradient(circle,rgba(var(--ac-rgb),calc(.22*var(--gl))) 0,rgba(var(--ac2-rgb),calc(.10*var(--gl))) 38%,transparent 68%)}
-.cg-d{z-index:9998;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);border-radius:50%;background:radial-gradient(circle,#fff 0,rgba(var(--ac-rgb),.95) 35%,rgba(var(--ac2-rgb),0) 72%);box-shadow:0 0 calc(var(--s)*1.6) rgba(var(--ac-rgb),calc(.8*var(--gl)))}
-.cg-on .cg{opacity:1}.cg-on .cg-d{opacity:var(--o)}
-[data-theme=light] .cg-d{background:radial-gradient(circle,rgba(var(--ac-rgb),1) 0,rgba(var(--ac2-rgb),.55) 45%,rgba(var(--ac2-rgb),0) 75%)}
-@media(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){.cg,.cg-d{display:none}}
+/* STSS-CURSOR-GLOW: เงาแสงวงกลมนุ่ม ๆ ตามเมาส์อยู่ข้างหลังเนื้อหา (เฉพาะอุปกรณ์ที่มีเมาส์; ปิดเองเมื่อผู้ใช้ตั้งค่าลดการเคลื่อนไหว) */
+.cg{position:fixed;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .35s;will-change:transform;z-index:-1;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;background:radial-gradient(circle,rgba(var(--ac-rgb),calc(.22*var(--gl))) 0,rgba(var(--ac2-rgb),calc(.10*var(--gl))) 38%,transparent 68%)}
+.cg-on .cg{opacity:1}
+@media(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){.cg{display:none}}
 </style>
 </head>
 <body>
@@ -365,7 +362,8 @@ main{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 
     <section class="panel" id="p-hid" hidden>
       <div class="bar"><div><h2>รูปที่ถูกซ่อนจากการค้นหา</h2><p class="mu sm" style="margin:0" id="hidSub"></p></div>
-        <button class="btn" id="txtBtn" type="button">ดาวน์โหลด removed.txt</button></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="unAutoBtn" type="button" hidden>คืนรูปที่ระบบซ่อนอัตโนมัติทั้งหมด</button>
+          <button class="btn" id="txtBtn" type="button">ดาวน์โหลด removed.txt</button></div></div>
       <div id="hidBox"></div>
     </section>
 
@@ -768,7 +766,11 @@ function save(text, name, type) { const a = Object.assign(document.createElement
 /* ───────── รูปที่ถูกซ่อน ───────── */
 let HID = [];
 const SRC = { manual: "แอดมินสั่ง", auto: "ระบบตรวจเจอ", sheet: "สถานะในชีต" };
-async function loadHid() { const d = await api("/api/admin/hidden"); HID = d.rows || []; $("#hidSub").textContent = `ซ่อนอยู่ ${fmt(d.total)} รายการ`; renderHid(); }
+async function loadHid() {
+  const d = await api("/api/admin/hidden"); HID = d.rows || [];
+  $("#hidSub").textContent = `ซ่อนอยู่ ${fmt(d.total)} รายการ` + (d.auto ? ` · ระบบซ่อนเอง ${fmt(d.auto)}` : "") + (d.autohide_paused ? " · ⚠ ระบบหยุดซ่อนอัตโนมัติชั่วคราว (ซ่อนถี่ผิดปกติ)" : "");
+  $("#unAutoBtn").hidden = !d.auto; renderHid();
+}
 function renderHid() {
   $("#hidBox").innerHTML = HID.length ? `<div class="small-cards">${HID.map(r => `<div class="sc" data-id="${esc(r.id)}"><div class="thumb">${imgTag(r.thumb)}</div>
     <span class="tag ${r.source}">${SRC[r.source] || r.source}</span><code>${esc(r.id)}</code>
@@ -779,6 +781,13 @@ $("#hidBox").onclick = e => {
   const btn = e.target.closest("button[data-act=unhide]"); if (!btn) return; const id = btn.closest(".sc").dataset.id;
   act(btn, async () => { const d = await api("/api/admin/unhide", { method: "POST", body: { id } }); await loadHid(); refreshStats().catch(() => {}); return d; },
     { busy: "กำลังคืนรูป…", fail: "คืนรูปไม่สำเร็จ", ok: d => d.ok ? ["คืนรูปแล้ว", "รูปนี้จะกลับมาอยู่ในผลค้นหา"] : ["ยังคืนรูปไม่ได้", d.message, "warn"] });
+};
+$("#unAutoBtn").onclick = async e => {
+  const btn = e.currentTarget;
+  const go = await showModal({ kind: "warn", title: "คืนรูปที่ระบบซ่อนอัตโนมัติทั้งหมด?", msg: "รูปที่ระบบซ่อนเองจะกลับมาอยู่ในผลค้นหาทันที (รูปที่แอดมินสั่งซ่อนและรูปที่อนุมัติลบในชีตยังถูกซ่อนต่อ) — ใช้เมื่อผลค้นหาหายผิดปกติ", buttons: [{ label: "ยกเลิก", value: false }, { label: "คืนทั้งหมด", cls: "pri", value: true }] });
+  if (!go) return;
+  act(btn, async () => { const d = await api("/api/admin/unhide_auto", { method: "POST", body: {} }); await loadHid(); refreshStats().catch(() => {}); return d; },
+    { busy: "กำลังคืนรูป…", fail: "คืนรูปไม่สำเร็จ", ok: d => ["คืนรูปแล้ว", `${fmt(d.restored)} รูปกลับมาอยู่ในผลค้นหา`] });
 };
 $("#txtBtn").onclick = e => act(e.currentTarget, async () => {
   if (!HID.length) throw new Error("ยังไม่มีรูปที่ถูกซ่อน");
@@ -828,7 +837,7 @@ function renderCfg(s) {
     [c.removed_url, "REMOVED_URL", "ลิงก์ Apps Script ตามด้วย ?action=removed — ให้รูปที่อนุมัติลบแล้วยังถูกซ่อนต่อหลังเซิร์ฟเวอร์รีสตาร์ท"],
     [c.emb_url, "EMB_URL", "ลิงก์ไฟล์ embeddings.npz — ถ้าไม่ตั้ง ต้องมีไฟล์อยู่ในโปรเจกต์ (ฐานข้อมูลใหม่ที่โหลดผ่านหน้านี้จะไม่คงอยู่หลังรีสตาร์ท)"],
     [c.notify, "NOTIFY_WEBHOOK_URL", "ส่งแจ้งเตือนเข้า Discord/Slack เมื่อมีคำขอลบรูป (พร้อมรหัสรูปและลิงก์ Drive) — ไม่บังคับ"],
-    [c.autohide, "AUTOHIDE_BROKEN", "ซ่อนรูปที่เปิดจาก Drive ไม่ได้อัตโนมัติ (ตั้งเป็น 0 เพื่อปิด)"],
+    [c.autohide && !c.autohide_paused, "AUTOHIDE_BROKEN", c.autohide_paused ? "ระบบซ่อนรูปอัตโนมัติถี่ผิดปกติ (เกินกำหนดต่อชั่วโมง) จึงหยุดซ่อนเพิ่มชั่วคราว — ถ้าผลค้นหาหาย ไปแท็บ “รูปที่ถูกซ่อน” แล้วกด “คืนรูปที่ระบบซ่อนอัตโนมัติทั้งหมด”" : "ซ่อนรูปที่เปิดจาก Drive ไม่ได้อัตโนมัติ (ตั้งเป็น 0 เพื่อปิด) — ตรวจรูปอื่นเทียบก่อนซ่อนทุกครั้ง กันซ่อนผิดตอน Google สะดุด", "ตั้งแล้ว", c.autohide ? "หยุดชั่วคราว" : "ปิดอยู่"],
     [!c.keepalive, "KEEPALIVE", c.keepalive ? "เปิดอยู่ — เซิร์ฟเวอร์ปลุกตัวเองทุก 4 นาที (กินชั่วโมงฟรีของ Render ตลอด) ถ้าใช้บอทภายนอกแล้วตั้งเป็น 0" : "ปิดอยู่ ✓ — ใช้บอทภายนอกยิง /healthz ทุก 10 นาทีแทน (ต้องไม่เกิน 14 นาที)", "ตั้งค่าถูกต้อง", "ควรปิด (=0)"]
   ];
   $("#cfgBox").innerHTML = R.map(([on, k, h, yes, no]) => `<div><span class="dot ${on ? "on" : ""}"></span><div><b><code>${esc(k)}</code> ${on ? (yes || "ตั้งแล้ว") : (no || "ยังไม่ได้ตั้ง")}</b><div class="mu sm">${esc(h)}</div></div></div>`).join("");
@@ -843,27 +852,17 @@ if (TOK) api("/api/admin/stats").then(toApp).catch(() => toLogin());
 /* STSS-CURSOR-GLOW */
 (function () {
   if (!matchMedia("(hover:hover) and (pointer:fine)").matches || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
-  var R = document.documentElement, g = document.createElement("div"), N = 7, dots = [];
+  var R = document.documentElement, g = document.createElement("div");
   g.className = "cg"; g.setAttribute("aria-hidden", "true"); document.body.appendChild(g);
-  for (var i = 0; i < N; i++) {
-    var el = document.createElement("i"); el.className = "cg-d"; el.setAttribute("aria-hidden", "true");
-    el.style.setProperty("--s", (15 - i * 1.6) + "px"); el.style.setProperty("--o", (0.9 - i * 0.11).toFixed(2));
-    document.body.appendChild(el); dots.push({ el: el, x: 0, y: 0 });
-  }
   var tx = 0, ty = 0, gx = 0, gy = 0, raf = 0, on = false;
   function tick() {
     gx += (tx - gx) * 0.12; gy += (ty - gy) * 0.12; g.style.transform = "translate3d(" + gx + "px," + gy + "px,0)";
-    var px = tx, py = ty, far = Math.abs(tx - gx) + Math.abs(ty - gy);
-    for (var i = 0; i < N; i++) {
-      var d = dots[i], k = 0.42 - i * 0.04; d.x += (px - d.x) * k; d.y += (py - d.y) * k;
-      d.el.style.transform = "translate3d(" + d.x + "px," + d.y + "px,0)"; px = d.x; py = d.y; far += Math.abs(tx - d.x) + Math.abs(ty - d.y);
-    }
-    raf = far > 0.6 ? requestAnimationFrame(tick) : 0;          // เมาส์หยุดนิ่ง = หยุดคำนวณ ไม่กินแบต
+    raf = Math.abs(tx - gx) + Math.abs(ty - gy) > 0.6 ? requestAnimationFrame(tick) : 0;   // เมาส์หยุดนิ่ง = หยุดคำนวณ ไม่กินแบต
   }
   addEventListener("pointermove", function (e) {
     if (e.pointerType === "touch") return;
     tx = e.clientX; ty = e.clientY;
-    if (!on) { on = true; gx = tx; gy = ty; dots.forEach(function (d) { d.x = tx; d.y = ty; }); R.classList.add("cg-on"); }
+    if (!on) { on = true; gx = tx; gy = ty; R.classList.add("cg-on"); }
     if (!raf) raf = requestAnimationFrame(tick);
   }, { passive: true });
   R.addEventListener("mouseleave", function () { on = false; R.classList.remove("cg-on"); });

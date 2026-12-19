@@ -1,4 +1,4 @@
-import asyncio, base64, hashlib, hmac, io, json, os, queue, re, secrets, threading, time, traceback, urllib.error, urllib.parse, urllib.request
+import asyncio, base64, hashlib, hmac, io, json, os, queue, random, re, secrets, threading, time, traceback, urllib.error, urllib.parse, urllib.request
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
@@ -34,6 +34,8 @@ TZ_TH = timezone(timedelta(hours=7))
 REMOVED_URL = os.getenv("REMOVED_URL", "")               # URL (เช่น Apps Script ?action=removed) ที่คืนรายชื่อ photo_id ที่อนุมัติลบแล้ว
 REMOVED_REFRESH_SEC = max(60, int(os.getenv("REMOVED_REFRESH_SEC", "300")))
 AUTOHIDE = os.getenv("AUTOHIDE_BROKEN", "1") != "0"      # ซ่อนรูปที่ตรวจแล้วว่าเปิดจาก Drive ไม่ได้ (ปิดด้วย 0)
+AUTOHIDE_MAX = max(1, int(os.getenv("AUTOHIDE_MAX_PER_HOUR", "30")))   # ซ่อนอัตโนมัติได้ไม่เกินกี่รูปต่อชั่วโมง — เกินแล้วหยุดซ่อน (กันรูปดีโดนซ่อนยกแผงตอน Google/เน็ตมีปัญหา)
+AUTO_TIMES = deque()                                     # เวลาที่ระบบซ่อนรูปอัตโนมัติแต่ละครั้ง (ย้อนหลัง 1 ชม.)
 # ── แอดมิน ──
 ADMIN_KEY = os.getenv("ADMIN_KEY", "")                   # รหัสผ่านแอดมิน (ไม่ตั้ง = ปิดทั้งระบบแอดมิน) และเป็น key ที่ Apps Script ใช้ตรวจ
 ADMINS_FILE = os.getenv("ADMINS_FILE", "admins.json")    # ใบหน้าแอดมิน (สร้างด้วย enroll_admin.py) — หรือใส่ JSON ทั้งก้อนใน env ADMIN_FACES
@@ -151,6 +153,34 @@ def confirm_dead(pid: str):
             return False
         time.sleep(1.5)
         return drive_state(pid) is False
+
+
+def autohide_paused() -> bool:
+    """True = ช่วงนี้ระบบซ่อนรูปอัตโนมัติถี่ผิดปกติ จึงหยุดซ่อนเพิ่มชั่วคราว (แอดมินยังสั่งซ่อนเองได้ตามปกติ)"""
+    now = time.time()
+    with GONE_LOCK:
+        while AUTO_TIMES and now - AUTO_TIMES[0] > 3600:
+            AUTO_TIMES.popleft()
+        return len(AUTO_TIMES) >= AUTOHIDE_MAX
+
+
+def drive_reachable() -> bool:
+    """ตัวควบคุม: สุ่มรูปอื่นที่ยังไม่ถูกซ่อน 3 รูปมาลองเปิด ถ้าเปิดได้อย่างน้อย 1 รูป = Google ตอบปกติ
+    ถ้าเปิดไม่ได้เลยทุกรูป แปลว่าปัญหาอยู่ที่ Google/เน็ต/IP ของเซิร์ฟเวอร์ ไม่ใช่รูปนี้เสีย → ห้ามซ่อน"""
+    ix = S["ix"]
+    n = len(ix["names"])
+    if n == 0:
+        return False
+    gone = gone_ids()
+    picks = []
+    for i in random.sample(range(n), min(n, 15)):
+        p = str(ix["names"][i])
+        if p not in gone:
+            picks.append(p)
+        if len(picks) == 3:
+            break
+    with verify_gate:
+        return any(drive_state(p) is True for p in picks)
 
 
 # ───────────────────────── เริ่มระบบ ─────────────────────────
@@ -438,11 +468,17 @@ def broken(request: Request, body: BrokenReq, background_tasks: BackgroundTasks)
         return {"dead": True}
     if not AUTOHIDE or time.time() - checked.get(pid, 0) < 60:
         return {"dead": False}
+    if autohide_paused():
+        return {"dead": False}
     checked[pid] = time.time()
     if not confirm_dead(pid):
         return {"dead": False}
+    if not drive_reachable():                           # รูปอื่นก็เปิดไม่ได้ด้วย = ปัญหาไม่ได้อยู่ที่รูปนี้ ไม่ซ่อน
+        print(f"[broken] ไม่ซ่อน {pid}: รูปอื่นที่สุ่มตรวจก็เปิดจาก Drive ไม่ได้ (น่าจะเป็นที่ Google/เน็ต ไม่ใช่รูปเสีย)", flush=True)
+        return {"dead": False}
     with GONE_LOCK:
         GONE_AUTO.add(pid)
+        AUTO_TIMES.append(time.time())
         refresh_mask()
     save_gone_file()
     print(f"[broken] ซ่อนรูปที่เปิดจาก Drive ไม่ได้: {pid}", flush=True)
@@ -716,7 +752,8 @@ def admin_stats(request: Request, x_admin_token: str = Header("")):
             "face_login": {"required": face_required(), "admins": len(ADMINS_STATE["list"]), "broken": ADMINS_STATE["broken"]},
             "audit": {"sent": AUDIT_STATE["sent"], "failed": AUDIT_STATE["failed"], "queued": AUDIT_Q.qsize(), "last_error": AUDIT_STATE["last_error"]},
             "config": {"token_secret": bool(os.getenv("TOKEN_SECRET")), "emb_url": bool(EMB_URL), "removed_url": bool(REMOVED_URL), "notify": bool(NOTIFY_WEBHOOK_URL),
-                       "delete_sheet_url": bool(DELETE_SHEET_URL), "keepalive": bool(SELF_URL) and os.getenv("KEEPALIVE", "1") != "0", "autohide": AUTOHIDE}}
+                       "delete_sheet_url": bool(DELETE_SHEET_URL), "keepalive": bool(SELF_URL) and os.getenv("KEEPALIVE", "1") != "0", "autohide": AUTOHIDE,
+                       "autohide_paused": autohide_paused()}}
 
 
 @app.get("/api/admin/hidden")
@@ -724,7 +761,7 @@ def admin_hidden(request: Request, x_admin_token: str = Header("")):
     a = admin_auth(request, x_admin_token)
     rows = [photo_row(pid, source=src) for src, s in (("manual", GONE_MANUAL), ("auto", GONE_AUTO), ("sheet", GONE_REMOTE)) for pid in sorted(s)]
     audit(a["name"], a["ip"], "ดูรายการรูปที่ถูกซ่อน", f"{len(rows)} รายการ")
-    return {"rows": rows[:1000], "total": len(rows)}
+    return {"rows": rows[:1000], "total": len(rows), "auto": len(GONE_AUTO), "autohide_paused": autohide_paused()}
 
 
 class HideReq(BaseModel):
@@ -785,6 +822,20 @@ def admin_unhide(request: Request, body: IdReq, x_admin_token: str = Header(""))
     still = body.id in GONE_REMOTE
     audit(a["name"], a["ip"], "คืนรูปให้ค้นเจอ", f"รหัส {body.id} · {drive_link(body.id)}" + (" (ยังถูกซ่อนจากสถานะในชีต)" if still else ""), not still)
     return {"ok": not still, "message": "รูปนี้ยังถูกซ่อนจากสถานะ \"อนุมัติ\" ในชีต — ต้องเปลี่ยนสถานะในชีตก่อน" if still else "คืนรูปแล้ว"}
+
+
+@app.post("/api/admin/unhide_auto")
+def admin_unhide_auto(request: Request, x_admin_token: str = Header("")):
+    """คืนรูปที่ "ระบบซ่อนให้เอง" ทั้งหมดในครั้งเดียว (ใช้เมื่อผลค้นหาหายเกือบหมดเพราะระบบซ่อนผิด) — ไม่แตะรูปที่แอดมินสั่งซ่อน/รูปที่ชีตอนุมัติลบ"""
+    a = admin_auth(request, x_admin_token)
+    with GONE_LOCK:
+        n = len(GONE_AUTO)
+        GONE_AUTO.clear(); AUTO_TIMES.clear()
+        refresh_mask()
+    checked.clear()
+    save_gone_file()
+    audit(a["name"], a["ip"], "คืนรูปที่ระบบซ่อนอัตโนมัติทั้งหมด", f"{n} รูป")
+    return {"ok": True, "restored": n}
 
 
 @app.get("/api/admin/requests")

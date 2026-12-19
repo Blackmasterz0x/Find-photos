@@ -285,13 +285,10 @@ footer a{color:var(--ac)}
 }
 @media(max-height:560px) and (orientation:landscape){.lb{padding-top:calc(10px + env(safe-area-inset-top))}.x{top:8px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-/* STSS-CURSOR-GLOW: แสงวิ่งตามเมาส์ (เฉพาะอุปกรณ์ที่มีเมาส์; ปิดเองเมื่อผู้ใช้ตั้งค่าลดการเคลื่อนไหว) */
-.cg,.cg-d{position:fixed;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .35s;will-change:transform}
-.cg{z-index:-1;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;background:radial-gradient(circle,rgba(var(--ac-rgb),calc(.22*var(--gl))) 0,rgba(var(--ac2-rgb),calc(.10*var(--gl))) 38%,transparent 68%)}
-.cg-d{z-index:9998;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);border-radius:50%;background:radial-gradient(circle,#fff 0,rgba(var(--ac-rgb),.95) 35%,rgba(var(--ac2-rgb),0) 72%);box-shadow:0 0 calc(var(--s)*1.6) rgba(var(--ac-rgb),calc(.8*var(--gl)))}
-.cg-on .cg{opacity:1}.cg-on .cg-d{opacity:var(--o)}
-[data-theme=light] .cg-d{background:radial-gradient(circle,rgba(var(--ac-rgb),1) 0,rgba(var(--ac2-rgb),.55) 45%,rgba(var(--ac2-rgb),0) 75%)}
-@media(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){.cg,.cg-d{display:none}}
+/* STSS-CURSOR-GLOW: เงาแสงวงกลมนุ่ม ๆ ตามเมาส์อยู่ข้างหลังเนื้อหา (เฉพาะอุปกรณ์ที่มีเมาส์; ปิดเองเมื่อผู้ใช้ตั้งค่าลดการเคลื่อนไหว) */
+.cg{position:fixed;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .35s;will-change:transform;z-index:-1;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;background:radial-gradient(circle,rgba(var(--ac-rgb),calc(.22*var(--gl))) 0,rgba(var(--ac2-rgb),calc(.10*var(--gl))) 38%,transparent 68%)}
+.cg-on .cg{opacity:1}
+@media(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){.cg{display:none}}
 </style>
 </head>
 <body>
@@ -873,27 +870,17 @@ addEventListener("keydown", e => {
 /* STSS-CURSOR-GLOW */
 (function () {
   if (!matchMedia("(hover:hover) and (pointer:fine)").matches || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
-  var R = document.documentElement, g = document.createElement("div"), N = 7, dots = [];
+  var R = document.documentElement, g = document.createElement("div");
   g.className = "cg"; g.setAttribute("aria-hidden", "true"); document.body.appendChild(g);
-  for (var i = 0; i < N; i++) {
-    var el = document.createElement("i"); el.className = "cg-d"; el.setAttribute("aria-hidden", "true");
-    el.style.setProperty("--s", (15 - i * 1.6) + "px"); el.style.setProperty("--o", (0.9 - i * 0.11).toFixed(2));
-    document.body.appendChild(el); dots.push({ el: el, x: 0, y: 0 });
-  }
   var tx = 0, ty = 0, gx = 0, gy = 0, raf = 0, on = false;
   function tick() {
     gx += (tx - gx) * 0.12; gy += (ty - gy) * 0.12; g.style.transform = "translate3d(" + gx + "px," + gy + "px,0)";
-    var px = tx, py = ty, far = Math.abs(tx - gx) + Math.abs(ty - gy);
-    for (var i = 0; i < N; i++) {
-      var d = dots[i], k = 0.42 - i * 0.04; d.x += (px - d.x) * k; d.y += (py - d.y) * k;
-      d.el.style.transform = "translate3d(" + d.x + "px," + d.y + "px,0)"; px = d.x; py = d.y; far += Math.abs(tx - d.x) + Math.abs(ty - d.y);
-    }
-    raf = far > 0.6 ? requestAnimationFrame(tick) : 0;          // เมาส์หยุดนิ่ง = หยุดคำนวณ ไม่กินแบต
+    raf = Math.abs(tx - gx) + Math.abs(ty - gy) > 0.6 ? requestAnimationFrame(tick) : 0;   // เมาส์หยุดนิ่ง = หยุดคำนวณ ไม่กินแบต
   }
   addEventListener("pointermove", function (e) {
     if (e.pointerType === "touch") return;
     tx = e.clientX; ty = e.clientY;
-    if (!on) { on = true; gx = tx; gy = ty; dots.forEach(function (d) { d.x = tx; d.y = ty; }); R.classList.add("cg-on"); }
+    if (!on) { on = true; gx = tx; gy = ty; R.classList.add("cg-on"); }
     if (!raf) raf = requestAnimationFrame(tick);
   }, { passive: true });
   R.addEventListener("mouseleave", function () { on = false; R.classList.remove("cg-on"); });
