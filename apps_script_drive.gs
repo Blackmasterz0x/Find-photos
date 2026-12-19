@@ -16,7 +16,7 @@
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
 function sameKey_(a, b) {                 // เทียบแบบเวลาเท่ากันทุกกรณี
-  a = String(a || ''); b = String(b || '');
+  a = String(a || ''); b = String(b || '');git ls-files data/
   if (a.length !== b.length) return false;
   var d = 0;
   for (var i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);

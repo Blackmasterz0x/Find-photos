@@ -2,3 +2,5 @@
 admin-faces/
 admins.json
 admins.json.bak-*
+data/*.npz*
+data/*.npz*
