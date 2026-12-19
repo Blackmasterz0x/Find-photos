@@ -120,32 +120,15 @@ textarea.inp{min-height:150px;resize:vertical;font-family:ui-monospace,Menlo,Con
 .tabs button{flex:1 0 auto;background:none;border:0;color:var(--mu);font:500 .95rem Kanit,sans-serif;padding:9px 16px;border-radius:10px;cursor:pointer;white-space:nowrap;transition:.2s}
 .tabs button:hover{color:var(--ac)}
 .tabs button[aria-selected=true]{background:rgba(var(--ac-rgb),.14);color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac),0 0 16px rgba(var(--ac-rgb),calc(.25*var(--gl)))}
-.badge{display:inline-block;min-width:1.4em;margin-left:6px;padding:0 7px;border-radius:99px;background:var(--warn);color:#fff;font-size:.75rem;line-height:1.5}
-.seg{display:inline-flex;gap:4px;padding:4px;background:var(--sunk);border:1px solid var(--fill-bd);border-radius:12px;flex-wrap:wrap}
-.seg button{background:none;border:0;color:var(--mu);font:500 .88rem Kanit,sans-serif;padding:6px 12px;border-radius:8px;cursor:pointer}
-.seg button[aria-pressed=true]{background:rgba(var(--ac-rgb),.14);color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
 .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:14px}
 
-/* คำขอลบ */
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
-.rq{display:flex;gap:14px;padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--fill-bd);transition:border-color .25s,box-shadow .25s}
-.rq:hover{border-color:var(--ac);box-shadow:0 0 22px rgba(var(--ac-rgb),calc(.22*var(--gl)))}
+/* การ์ดรูป */
 .thumb{width:104px;aspect-ratio:4/5;border-radius:12px;overflow:hidden;background:var(--sunk);border:1px solid var(--fill-bd);flex:none;display:grid;place-items:center}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .ph{display:grid;place-items:center;align-content:center;gap:6px;height:100%;padding:6px;text-align:center;color:var(--mu);font-size:.72rem;line-height:1.3}
 .ph svg{width:1.8em;height:1.8em}
-.rq-b{min-width:0;flex:1;display:flex;flex-direction:column;gap:6px}
-.rq-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.rq-h b{letter-spacing:.04em}
-.rq dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:.88rem}
-.rq dt{color:var(--mu)}.rq dd{margin:0;word-break:break-word;overflow-wrap:anywhere}
-.rq-a{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
-.rq-a .btn{padding:8px 12px;font-size:.85rem}
 .tag{display:inline-block;padding:1px 10px;border-radius:99px;font-size:.78rem;border:1px solid var(--fill-bd);color:var(--mu)}
-.tag.pending{color:var(--amber);border-color:rgba(var(--amber-rgb),.6);background:rgba(var(--amber-rgb),.1)}
-.tag.done{color:var(--ok);border-color:rgba(var(--ok-rgb),.6);background:rgba(var(--ok-rgb),.1)}
-.tag.rejected{color:var(--mu)}
-.tag.auto,.tag.manual,.tag.sheet{color:var(--ac);border-color:var(--bd)}
+.tag.auto,.tag.manual{color:var(--ac);border-color:var(--bd)}
 .empty,.loading{padding:34px 10px;text-align:center;color:var(--mu)}
 .loading .spin{margin-right:8px;color:var(--ac)}
 .small-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
@@ -187,7 +170,7 @@ tr:hover td{background:var(--fill)}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:110;padding:10px 18px;border-radius:99px;background:var(--pn-solid);border:1px solid var(--ac);color:var(--tx);box-shadow:var(--shadow),0 0 22px rgba(var(--ac-rgb),.35);opacity:0;pointer-events:none;transition:.25s;font-size:.9rem;max-width:92vw}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
-@media(max-width:560px){.cards{grid-template-columns:1fr}.rq{flex-direction:column}.thumb{width:100%;max-width:200px}.top .hide-sm{display:none}}
+@media(max-width:560px){.thumb{width:100%;max-width:200px}.top .hide-sm{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ───────── เวอร์ชันใหม่: สีรุ้ง · ยืนยันใบหน้า · แดชบอร์ด · เครดิต ───────── */
@@ -299,7 +282,7 @@ main{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
     <div id="pwStep">
       <div class="lg"><svg class="ic" viewBox="0 0 24 24"><use href="#i-lock"/></svg></div>
       <h2>เข้าสู่ระบบผู้ดูแล</h2>
-      <p class="mu sm" style="margin:0">เฉพาะผู้ดูแลระบบ STSS STUDIO · ทุกการกระทำถูกบันทึกลงชีต</p>
+      <p class="mu sm" style="margin:0">เฉพาะผู้ดูแลระบบ STSS STUDIO · ทุกการกระทำถูกบันทึกลงฐานข้อมูล</p>
       <form id="loginForm" autocomplete="off">
         <div><label for="pw">รหัสผ่านผู้ดูแล</label><input class="inp" id="pw" type="password" autocomplete="current-password" placeholder="กรอกรหัสผ่าน"></div>
         <button class="btn pri" id="loginBtn" type="submit">เข้าสู่ระบบ</button>
@@ -321,7 +304,7 @@ main{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
         <div class="dh-l"><div class="dh-av" id="dAv">A</div><div style="min-width:0"><div class="mu sm">สวัสดี</div><h2 id="dName" style="margin:0"></h2><div class="chips" id="dChips"></div></div></div>
         <button class="btn" id="reloadBtn" type="button">โหลดฐานข้อมูลใบหน้าใหม่</button>
       </div>
-      <div class="warnbar" id="pwWarn" hidden>⚠ ตอนนี้เข้าด้วย<b>รหัสผ่านอย่างเดียว</b> — ยังไม่ได้ลงทะเบียนใบหน้าแอดมิน (ทำตาม README ข้อ 8 แล้วจะมีขั้นสแกนใบหน้าและชื่อของแต่ละคนในบันทึกลงชีต)</div>
+      <div class="warnbar" id="pwWarn" hidden>⚠ ตอนนี้เข้าด้วย<b>รหัสผ่านอย่างเดียว</b> — ยังไม่ได้ลงทะเบียนใบหน้าแอดมิน (ทำตาม README หัวข้อ “ใบหน้าแอดมิน” แล้วจะมีขั้นสแกนใบหน้าและชื่อของแต่ละคนในบันทึก)</div>
       <div class="todo" id="todo"></div>
       <h3 class="sec">สุขภาพระบบ <span class="sm">(เขียว = ปกติ · เหลือง = ควรดู · แดง = ต้องแก้)</span></h3>
       <div class="health" id="health"></div>
@@ -330,29 +313,21 @@ main{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
       <p class="mu sm" style="margin:10px 0 0" id="sysLine"></p>
       <details class="guide"><summary>วิธีใช้หน้านี้ (อ่านแป๊บเดียว)</summary>
         <ol>
-          <li><b>คำขอลบรูป</b> — คนที่เจอรูปตัวเองในเว็บหลักกดขอลบ จะมาขึ้นที่นี่ กด “อนุมัติ &amp; ลบรูป” = ย้ายไฟล์ใน Drive เข้าถังขยะ + รูปหายจากผลค้นหาทันที / กด “ปฏิเสธ” = รูปอยู่ตามเดิม</li>
-          <li><b>ประวัติการค้นหา</b> — ใครค้นหาตอนไหน ผลเป็นอย่างไร (ดึงจากชีต) ดาวน์โหลดเป็น CSV ได้</li>
+          <li><b>ประวัติการค้นหา</b> — ใครค้นหาตอนไหน ผลเป็นอย่างไร (ดึงจากฐานข้อมูล) ดาวน์โหลดเป็น CSV ได้ · ประวัติที่เก่ากว่ากำหนดจะถูกลบเองอัตโนมัติ</li>
           <li><b>รูปที่ถูกซ่อน</b> — รูปที่ไม่โผล่ในการค้นหาแล้ว กด “คืนรูป” ถ้าซ่อนผิด</li>
-          <li><b>ซ่อน/ลบด้วย ID</b> — วางลิงก์หรือรหัสรูปจาก Drive เพื่อซ่อน/ลบเองโดยไม่ต้องรอคำขอ</li>
-          <li><b>บันทึกแอดมิน</b> — ทุกอย่างที่แอดมินกดจะถูกจดลงชีตอัตโนมัติ (ใคร · ทำอะไร · เมื่อไหร่ · IP) ไว้ตรวจสอบย้อนหลัง</li>
+          <li><b>ซ่อน/ลบด้วย ID</b> — มีคนติดต่อขอให้นำรูปออก? วางลิงก์หรือรหัสรูปจาก Drive เพื่อซ่อน (หรือลบไฟล์ใน Drive ด้วย ถ้าตั้งค่า Apps Script ไว้)</li>
+          <li><b>บันทึกแอดมิน</b> — ทุกอย่างที่แอดมินกดจะถูกจดลงฐานข้อมูลอัตโนมัติ (ใคร · ทำอะไร · เมื่อไหร่ · IP) ไว้ตรวจสอบย้อนหลัง</li>
         </ol>
       </details>
     </section>
 
     <nav class="tabs" role="tablist" id="tabs">
-      <button role="tab" data-tab="req" aria-selected="true">คำขอลบรูป<span class="badge" id="nReq" hidden></span></button>
-      <button role="tab" data-tab="his" aria-selected="false">ประวัติการค้นหา</button>
+      <button role="tab" data-tab="his" aria-selected="true">ประวัติการค้นหา</button>
       <button role="tab" data-tab="hid" aria-selected="false">รูปที่ถูกซ่อน</button>
       <button role="tab" data-tab="mng" aria-selected="false">ซ่อน/ลบรูปด้วย ID</button>
       <button role="tab" data-tab="aud" aria-selected="false">บันทึกแอดมิน</button>
       <button role="tab" data-tab="cfg" aria-selected="false">ตั้งค่าระบบ</button>
     </nav>
-
-    <section class="panel" id="p-req">
-      <div class="bar"><div><h2>คำขอลบรูปจากชีต</h2><p class="mu sm" style="margin:0">กด “อนุมัติ &amp; ลบรูป” ระบบจะย้ายไฟล์ใน Drive เข้าถังขยะและซ่อนจากผลค้นหาทันที</p></div>
-        <div class="seg" id="reqSeg" role="group" aria-label="กรองสถานะ"></div></div>
-      <div id="reqBox"></div>
-    </section>
 
     <section class="panel" id="p-his" hidden>
       <div class="bar"><div><h2>ประวัติการค้นหา</h2><p class="mu sm" style="margin:0" id="hisSub"></p></div>
@@ -378,7 +353,7 @@ main{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
     </section>
 
     <section class="panel" id="p-aud" hidden>
-      <div class="bar"><div><h2>บันทึกการใช้งานแอดมิน</h2><p class="mu sm" style="margin:0" id="audSub">ทุกการเข้าสู่ระบบ/กดปุ่มของแอดมิน (จากชีตแท็บ AdminLog)</p></div></div>
+      <div class="bar"><div><h2>บันทึกการใช้งานแอดมิน</h2><p class="mu sm" style="margin:0" id="audSub">ทุกการเข้าสู่ระบบ/กดปุ่มของแอดมิน (จากตาราง admin_logs ใน Supabase)</p></div></div>
       <div id="audBox"></div>
     </section>
 
@@ -515,7 +490,7 @@ function toLogin() {
   stopCam(); TOK = ""; ME = null; PRE = "";
   try { sessionStorage.removeItem("stss_admin_tok"); sessionStorage.removeItem("stss_admin_me"); } catch {}
   $("#app").hidden = true; $("#login").hidden = false; $("#pwStep").hidden = false; $("#faceStep").hidden = true;
-  ["refBtn", "outBtn", "meChip"].forEach(i => $("#" + i).hidden = true); loaded = {}; REQ = []; reqOK = null; ST = null; H = { headers: [], rows: [] };
+  ["refBtn", "outBtn", "meChip"].forEach(i => $("#" + i).hidden = true); loaded = {}; ST = null; H = { headers: [], rows: [] };
   closeWelcome();
 }
 function toApp(stats) {
@@ -528,7 +503,7 @@ async function enter(d) {                       // d = { token, name, role, mode
   try { sessionStorage.setItem("stss_admin_tok", TOK); } catch {}
   const s = await api("/api/admin/stats"); toApp(s); return s;
 }
-async function afterLogin() { try { await TABP.req; } catch {} showWelcome(); }
+async function afterLogin() { try { await TABP[curTab]; } catch {} showWelcome(); }
 
 $("#loginForm").onsubmit = e => {
   e.preventDefault(); const pw = $("#pw").value; if (!pw) return popup("warn", "ยังไม่ได้กรอกรหัสผ่าน", "กรุณากรอกรหัสผ่านผู้ดูแลก่อน");
@@ -603,8 +578,8 @@ function showWelcome() {
   const me = ME || { name: "admin", mode: "" }, face = me.mode === "face";
   $("#wlAv").textContent = ini(me.name); $("#wlN").textContent = me.name;
   $("#wlC").innerHTML = (me.role ? `<span class="chip">${esc(me.role)}</span>` : "") + (face ? '<span class="chip ok">ยืนยันใบหน้าแล้ว</span>' : '<span class="chip warn">เข้าด้วยรหัสผ่านอย่างเดียว</span>');
-  const p = pendingCount();
-  $("#wlM").textContent = (p == null ? "ดึงคำขอลบรูปจากชีตไม่สำเร็จ — ดูรายละเอียดที่แท็บ “คำขอลบรูป”" : p > 0 ? `มีคำขอลบรูปรอพิจารณา ${p} รายการ` : "ตอนนี้ไม่มีคำขอลบรูปค้างอยู่ 🎉") + "\nทุกการกระทำของคุณถูกบันทึกลงชีตเพื่อความปลอดภัย";
+  const iss = issues();
+  $("#wlM").textContent = (iss.length ? `มี ${iss.length} เรื่องที่ควรตรวจ: ${iss[0].t}` : "ระบบทำงานปกติ 🎉") + "\nทุกการกระทำของคุณถูกบันทึกลงฐานข้อมูลเพื่อความปลอดภัย";
   const fx = $("#wlFx"); fx.innerHTML = "";
   for (let i = 0; i < 44; i++) { const el = document.createElement("i"); el.style.cssText = `--r:${Math.round(i * 360 / 44 + Math.random() * 6)}deg;--d:${150 + Math.round(Math.random() * 300)}px;--h:${Math.round(i * 360 / 44)};--dl:${(Math.random() * 0.4).toFixed(2)}s`; fx.append(el); }
   $("#wl").classList.add("on"); lock(); setTimeout(() => $("#wlGo").focus(), 60);
@@ -614,13 +589,7 @@ $("#wlGo").onclick = closeWelcome;
 /* ───────── ภาพรวม (แดชบอร์ด) ───────── */
 const fmt = n => Number(n || 0).toLocaleString();
 function upt(s) { const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return (d ? d + " วัน " : "") + (h ? h + " ชม. " : "") + m + " นาที"; }
-let ST = null, reqOK = null;                     // ST = ผลจาก /api/admin/stats ล่าสุด · reqOK = ดึงคำขอจากชีตสำเร็จไหม (null = ยังไม่ลอง)
-const pendingCount = () => reqOK ? REQ.filter(r => { const k = kind(r.status); return k === "pending" || k === "other"; }).length : null;
-function searchToday() {
-  const cT = H.headers.findIndex(h => /time|เวลา|timestamp|date|วัน/i.test(String(h))); if (cT < 0 || !H.rows.length) return null;
-  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Bangkok" });
-  return H.rows.filter(r => String(r[cT]).startsWith(today)).length;
-}
+let ST = null;                                   // ST = ผลจาก /api/admin/stats ล่าสุด
 function renderStats(s) {
   ST = s; const h = s.hidden, face = ME && ME.mode === "face";
   $("#meName").textContent = ME.name; $("#meAv").textContent = ini(ME.name); $("#dName").textContent = ME.name; $("#dAv").textContent = ini(ME.name);
@@ -628,35 +597,46 @@ function renderStats(s) {
   $("#dChips").innerHTML = (ME.role ? `<span class="chip">${esc(ME.role)}</span>` : "") + (face ? '<span class="chip ok">ยืนยันใบหน้าแล้ว</span>' : '<span class="chip warn">รหัสผ่านอย่างเดียว</span>') + `<span class="chip">เซสชันหมดอายุ ${exp} น.</span>`;
   $("#pwWarn").hidden = face;
   $("#sysLine").textContent = `โมเดลค้นหา ${s.model} · เซิร์ฟเวอร์เปิดมาแล้ว ${upt(s.uptime_sec)} · ${s.ready ? "พร้อมใช้งาน" : "ยังไม่พร้อม (กำลังโหลด)"}`;
+  const tb = $("#trashBtn"); tb.disabled = !s.config.drive_trash; tb.title = s.config.drive_trash ? "" : "ยังไม่ได้ตั้ง DRIVE_SCRIPT_URL / DRIVE_SCRIPT_KEY บน Render";
   renderTiles(); renderTodo(); renderHealth(); renderCfg(s);
 }
 function renderTiles() {
-  if (!ST) return; const s = ST, h = s.hidden, p = pendingCount(), t = searchToday();
+  if (!ST) return; const s = ST, h = s.hidden, t = typeof s.searches_today === "number" ? s.searches_today : -1;
   $("#stats").innerHTML = [
     [fmt(s.photos), "รูปในคลัง", "รูปทั้งหมดที่ระบบรู้จัก"],
     [fmt(s.searchable), "รูปที่ค้นเจอได้", `เจอใบหน้าในรูป · ไม่พบใบหน้า ${fmt(s.photos - s.searchable)} รูป`],
     [fmt(s.faces), "ใบหน้าที่จำไว้", "1 รูปอาจมีหลายใบหน้า"],
-    [fmt(h.masked_in_index), "รูปที่ซ่อนอยู่", `ระบบตรวจเจอ ${h.auto} · ตามชีต ${h.sheet} · แอดมินสั่ง ${h.manual}`],
-    [p == null ? "—" : fmt(p), "คำขอลบที่รอพิจารณา", p == null ? "ยังดึงจากชีตไม่ได้" : "ดูแท็บคำขอลบรูป"],
-    [t == null ? "—" : fmt(t), "ค้นหาวันนี้", t == null ? "เปิดแท็บประวัติการค้นหาเพื่อดู" : "นับจากประวัติในชีต"]
+    [fmt(h.masked_in_index), "รูปที่ซ่อนอยู่", `ระบบตรวจเจอ ${h.auto} · แอดมินสั่ง ${h.manual}`],
+    [t < 0 ? "—" : fmt(t), "ค้นหาวันนี้", t < 0 ? "นับจากฐานข้อมูลไม่ได้ (ยังไม่ได้ต่อ Supabase?)" : "นับตั้งแต่เที่ยงคืนเวลาไทย"]
   ].map(([n, l, sm]) => `<div class="stat"><b>${n}</b><span>${l}</span>${sm ? `<small>${esc(sm)}</small>` : ""}</div>`).join("");
 }
+function issues() {                              // เรื่องที่แอดมินควรรู้/แก้ — ใช้ทั้งกล่องบนแดชบอร์ดและป๊อปอัพต้อนรับ
+  const s = ST, out = []; if (!s) return out; const c = s.config, db = s.db;
+  if (!db.configured) out.push({ t: "ยังไม่ได้ต่อ Supabase — ไม่มีประวัติ/บันทึก/รายการรูปที่ซ่อนถาวร", go: "cfg" });
+  else if (!db.hidden_loaded) out.push({ t: "อ่านตารางใน Supabase ไม่สำเร็จ", go: "cfg" });
+  if (s.photos === 0) out.push({ t: "ฐานข้อมูลรูปว่างเปล่า — ค้นหารูปไม่ได้", go: "cfg" });
+  if (s.audit.failed > 0 || s.searchlog.failed > 0) out.push({ t: "เขียนบันทึกลง Supabase ไม่สำเร็จบางรายการ", go: "cfg" });
+  if (c.autohide_paused) out.push({ t: "ระบบหยุดซ่อนรูปอัตโนมัติชั่วคราว (ซ่อนถี่ผิดปกติ) — ถ้าผลค้นหาหาย ให้คืนรูปที่ระบบซ่อน", go: "hid" });
+  if (s.face_login.broken) out.push({ t: "ข้อมูลใบหน้าแอดมินใช้ไม่ได้", go: "cfg" });
+  return out;
+}
 function renderTodo() {
-  const el = $("#todo"), p = pendingCount();
-  if (p == null) { el.className = "todo"; el.innerHTML = `<div><b>ยังดึงคำขอลบรูปจากชีตไม่ได้</b><div class="mu sm">${reqOK === false ? "ตรวจการเชื่อมต่อ Apps Script (ดูแท็บตั้งค่าระบบ)" : "กำลังโหลด…"}</div></div>${reqOK === false ? '<button class="btn" type="button" data-go="cfg">ดูตั้งค่าระบบ</button>' : ""}`; }
-  else if (p > 0) { el.className = "todo hot"; el.innerHTML = `<div><b>มีคำขอลบรูปรออยู่ ${p} รายการ</b><div class="mu sm">ตรวจสอบแล้วกดอนุมัติหรือปฏิเสธ</div></div><button class="btn warn" type="button" data-go="req">ไปจัดการคำขอ</button>`; }
-  else { el.className = "todo"; el.innerHTML = '<div><b>ไม่มีงานค้าง 🎉</b><div class="mu sm">ยังไม่มีคำขอลบรูปใหม่</div></div>'; }
+  const el = $("#todo"); if (!ST) return; const it = issues();
+  if (it.length) { el.className = "todo hot"; el.innerHTML = `<div><b>มี ${it.length} เรื่องที่ควรตรวจ</b><div class="mu sm">${it.map(x => esc(x.t)).join(" · ")}</div></div><button class="btn warn" type="button" data-go="${it[0].go}">${it[0].go === "hid" ? "ไปดูรูปที่ซ่อน" : "ดูตั้งค่าระบบ"}</button>`; }
+  else { el.className = "todo"; el.innerHTML = '<div><b>ระบบทำงานปกติ 🎉</b><div class="mu sm">ไม่มีเรื่องที่ต้องจัดการ</div></div>'; }
 }
 $("#todo").onclick = e => { const b = e.target.closest("[data-go]"); if (b) { setTab(b.dataset.go); $("#tabs").scrollIntoView({ behavior: "smooth", block: "start" }); } };
 function renderHealth() {
-  if (!ST) return; const s = ST, c = s.config, f = s.face_login, a = s.audit;
+  if (!ST) return; const s = ST, c = s.config, f = s.face_login, a = s.audit, l = s.searchlog, db = s.db;
+  const wr = x => !db.configured ? "y" : x.failed > 0 ? "r" : "g", wt = (x, none) => !db.configured ? none : x.failed > 0 ? `ส่งไม่สำเร็จ ${x.failed} รายการ${x.last_error ? ": " + x.last_error : ""}` : `ส่งแล้ว ${fmt(x.sent)} รายการ${x.queued ? ` · รอส่ง ${x.queued}` : ""}`;
   const R = [
     [s.ready ? "g" : "y", "ระบบค้นหาใบหน้า", s.ready ? `พร้อมใช้งาน (${s.model})` : "ยังไม่พร้อม — กำลังโหลดโมเดล/ฐานข้อมูล"],
-    [s.photos > 0 ? "g" : "r", "ฐานข้อมูลรูป", s.photos > 0 ? `${fmt(s.photos)} รูป · ${fmt(s.faces)} ใบหน้า` : "ว่างเปล่า — ยังไม่มีไฟล์ embeddings.npz"],
-    [!c.delete_sheet_url ? "r" : reqOK === true ? "g" : reqOK === false ? "r" : "y", "ชีต Google (Apps Script)", !c.delete_sheet_url ? "ยังไม่ได้ตั้ง DELETE_SHEET_URL บน Render" : reqOK === true ? "เชื่อมต่อได้ ดึงคำขอจากชีตสำเร็จ" : reqOK === false ? "ต่อไม่ได้ — ตรวจลิงก์ Apps Script และ ADMIN_KEY" : "ยังไม่ได้ทดสอบ"],
-    [f.broken ? "r" : f.required ? "g" : "y", "ยืนยันตัวตนแอดมินด้วยใบหน้า", f.broken ? "ไฟล์ใบหน้าแอดมินใช้ไม่ได้ — ล็อกอินถูกปิดจนกว่าจะแก้" : f.required ? `เปิดอยู่ · ลงทะเบียน ${f.admins} คน` : "ปิดอยู่ (เข้าด้วยรหัสผ่านอย่างเดียว) — ดู README ข้อ 8"],
-    [!c.delete_sheet_url ? "y" : a.failed > 0 ? "r" : "g", "บันทึกแอดมินลงชีต", !c.delete_sheet_url ? "ยังไม่ได้ต่อชีต — เก็บไว้ในเซิร์ฟเวอร์ชั่วคราว" : a.failed > 0 ? `ส่งไม่สำเร็จ ${a.failed} รายการ${a.last_error ? ": " + a.last_error : ""}` : `ส่งแล้ว ${fmt(a.sent)} รายการ${a.queued ? ` · รอส่ง ${a.queued}` : ""}`],
-    [c.notify ? "g" : "y", "แจ้งเตือนคำขอลบ/ค้นหา", c.notify ? "เปิดอยู่ (NOTIFY_WEBHOOK_URL)" : "ยังไม่ได้ตั้ง NOTIFY_WEBHOOK_URL (ไม่บังคับ)"]
+    [s.photos > 0 ? "g" : "r", "ฐานข้อมูลรูป", s.photos > 0 ? `${fmt(s.photos)} รูป · ${fmt(s.faces)} ใบหน้า` : "ว่างเปล่า — ยังไม่มีไฟล์ embeddings.npz (อัปขึ้น Supabase Storage ด้วย build_index.py upload)"],
+    [!db.configured ? "r" : db.hidden_loaded ? "g" : "r", "ฐานข้อมูล Supabase", !db.configured ? "ยังไม่ได้ตั้ง SUPABASE_URL / SUPABASE_SERVICE_KEY บน Render" : db.hidden_loaded ? "เชื่อมต่อได้" : "ต่อไม่ได้/อ่านตารางไม่สำเร็จ — ตรวจ service_role key และว่ารัน supabase_schema.sql แล้ว" + (db.hidden_error ? ": " + db.hidden_error : "")],
+    [f.broken ? "r" : f.required ? "g" : "y", "ยืนยันตัวตนแอดมินด้วยใบหน้า", f.broken ? "ข้อมูลใบหน้าแอดมินใช้ไม่ได้ — ล็อกอินถูกปิดจนกว่าจะแก้" : f.required ? `เปิดอยู่ · ลงทะเบียน ${f.admins} คน` : "ปิดอยู่ (เข้าด้วยรหัสผ่านอย่างเดียว) — ดู README หัวข้อ “ใบหน้าแอดมิน”"],
+    [wr(a), "บันทึกแอดมินลง Supabase", wt(a, "ยังไม่ได้ต่อ Supabase — เก็บไว้ในเซิร์ฟเวอร์ชั่วคราว")],
+    [wr(l), "บันทึกประวัติการค้นหา", wt(l, "ยังไม่ได้ต่อ Supabase — ไม่มีประวัติการค้นหา")],
+    [c.drive_trash ? "g" : "y", "ลบไฟล์ใน Drive (Apps Script)", c.drive_trash ? "ตั้งค่าแล้ว" : "ยังไม่ได้ตั้ง (ไม่บังคับ) — ซ่อนจากการค้นหาได้อย่างเดียว"]
   ];
   $("#health").innerHTML = R.map(([k, t, d]) => `<div class="hl"><span class="dot ${k}"></span><div><b>${esc(t)}</b><span>${esc(d)}</span></div></div>`).join("");
 }
@@ -667,8 +647,8 @@ $("#reloadBtn").onclick = e => act(e.currentTarget, async () => { const r = awai
 $("#refBtn").onclick = e => act(e.currentTarget, async () => { await refreshStats(); await loadTab(curTab); }, { busy: "กำลังรีเฟรช…", fail: "รีเฟรชไม่สำเร็จ", ok: "อัปเดตข้อมูลล่าสุดแล้ว" });
 
 /* ───────── แท็บ ───────── */
-let curTab = "req", loaded = {};
-const LOADERS = { req: () => loadReq(), his: () => loadHis(), hid: () => loadHid(), mng: async () => {}, aud: () => loadAud(), cfg: async () => {} }, TABP = {};
+let curTab = "his", loaded = {};
+const LOADERS = { his: () => loadHis(), hid: () => loadHid(), mng: async () => {}, aud: () => loadAud(), cfg: async () => {} }, TABP = {};
 function setTab(t) {
   curTab = t;
   document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
@@ -676,7 +656,7 @@ function setTab(t) {
   if (!loaded[t]) TABP[t] = loadTab(t).catch(() => {});
 }
 async function loadTab(t) {
-  const box = { req: "#reqBox", his: "#hisBox", hid: "#hidBox", aud: "#audBox" }[t];
+  const box = { his: "#hisBox", hid: "#hidBox", aud: "#audBox" }[t];
   if (box) $(box).innerHTML = '<div class="loading"><span class="spin"></span>กำลังดึงข้อมูล…</div>';
   try { await LOADERS[t](); loaded[t] = true; }
   catch (e) {
@@ -687,50 +667,14 @@ async function loadTab(t) {
 }
 $("#tabs").onclick = e => { const b = e.target.closest("button[data-tab]"); if (b) setTab(b.dataset.tab); };
 
-/* ───────── คำขอลบรูป ───────── */
-let REQ = [], reqF = "pending";
-const kind = s => { s = String(s || "").trim(); if (!s || s.startsWith("รอ")) return "pending"; if (/^(อนุมัติ|ลบแล้ว)/.test(s)) return "done"; if (s.startsWith("ปฏิเสธ")) return "rejected"; return "other"; };
-async function loadReq() { try { REQ = (await api("/api/admin/requests")).rows || []; reqOK = true; } catch (e) { reqOK = false; renderTodo(); renderHealth(); renderTiles(); throw e; } renderReq(); }
-function renderReq() {
-  const cnt = { pending: 0, done: 0, rejected: 0 }; REQ.forEach(r => { const k = kind(r.status); if (k in cnt) cnt[k]++; });
-  const nb = $("#nReq"); nb.hidden = !cnt.pending; nb.textContent = cnt.pending; renderTodo(); renderHealth(); renderTiles();
-  const F = [["pending", `รอพิจารณา (${cnt.pending})`], ["done", `อนุมัติแล้ว (${cnt.done})`], ["rejected", `ปฏิเสธ (${cnt.rejected})`], ["all", `ทั้งหมด (${REQ.length})`]];
-  $("#reqSeg").innerHTML = F.map(([k, l]) => `<button type="button" data-f="${k}" aria-pressed="${reqF === k}">${l}</button>`).join("");
-  const rows = REQ.filter(r => reqF === "all" || kind(r.status) === reqF || (reqF === "pending" && kind(r.status) === "other"));
-  $("#reqBox").innerHTML = rows.length ? `<div class="cards">${rows.map(r => {
-    const k = kind(r.status), pend = k === "pending" || k === "other";
-    return `<article class="rq" data-ref="${esc(r.ref)}"><div class="thumb">${imgTag(r.thumb)}</div><div class="rq-b">
-      <div class="rq-h"><b>${esc(r.ref)}</b><span class="tag ${k}">${esc(r.status || "รอพิจารณา")}</span>${r.hidden ? '<span class="tag manual">ซ่อนจากค้นหาแล้ว</span>' : ""}</div>
-      <div class="mu sm">${esc(r.time)}${r.face_match !== "" && r.face_match != null ? ` · ใบหน้าตรง ${esc(r.face_match)}%` : ""}</div>
-      <dl><dt>ชื่อ</dt><dd>${esc(r.name)}</dd><dt>ชั้น</dt><dd>${esc(r.grade)}</dd><dt>รหัส</dt><dd>${esc(r.student_id)}</dd><dt>เหตุผล</dt><dd>${esc(r.reason)}</dd></dl>
-      ${r.in_index === false && r.id ? '<div class="sm" style="color:var(--amber)">รูปนี้ไม่อยู่ในฐานข้อมูลค้นหาแล้ว</div>' : ""}
-      <div class="rq-a">${r.open ? `<a class="btn" href="${esc(r.open)}" target="_blank" rel="noopener">เปิดใน Drive</a>` : ""}
-      ${pend ? `<button class="btn warn" type="button" data-act="approve">อนุมัติ &amp; ลบรูป</button><button class="btn" type="button" data-act="reject">ปฏิเสธ</button>` : ""}</div>
-    </div></article>`;
-  }).join("")}</div>` : `<div class="empty">ไม่มีคำขอในหมวดนี้</div>`;
-}
-$("#reqSeg").onclick = e => { const b = e.target.closest("button[data-f]"); if (b) { reqF = b.dataset.f; renderReq(); } };
-$("#reqBox").onclick = async e => {
-  const btn = e.target.closest("button[data-act]"); if (!btn) return;
-  const ref = btn.closest(".rq").dataset.ref, decision = btn.dataset.act, r = REQ.find(x => x.ref === ref); if (!r) return;
-  const ap = decision === "approve";
-  const go = await showModal({ kind: ap ? "warn" : "info", title: ap ? "อนุมัติและลบรูปนี้?" : "ปฏิเสธคำขอนี้?",
-    msg: ap ? `คำขอ ${ref} (${r.name})\nไฟล์ใน Drive จะถูกย้ายเข้าถังขยะ และรูปจะหายจากผลค้นหาทันที` : `คำขอ ${ref} (${r.name})\nรูปจะยังอยู่ในระบบตามเดิม`,
-    buttons: [{ label: "ยกเลิก", value: false }, { label: ap ? "อนุมัติ & ลบ" : "ปฏิเสธ", cls: ap ? "warn" : "pri", value: true }] });
-  if (!go) return;
-  act(btn, async () => { const d = await api("/api/admin/decide", { method: "POST", body: { ref, decision } }); r.status = d.status || (ap ? "อนุมัติ" : "ปฏิเสธ"); if (ap) r.hidden = d.hidden; renderReq(); refreshStats().catch(() => {}); loaded.hid = false; return d; },
-    { busy: "กำลังดำเนินการ…", fail: ap ? "อนุมัติไม่สำเร็จ" : "ปฏิเสธไม่สำเร็จ",
-      ok: d => ap ? (d.trashed ? ["ลบรูปเรียบร้อย", `ย้ายไฟล์ใน Drive เข้าถังขยะแล้ว และซ่อนจากผลค้นหาแล้ว\nอย่าลืมตัดข้อมูลใบหน้าออกจากฐานข้อมูลในรอบถัดไป (ดูแท็บ “รูปที่ถูกซ่อน”)`] : ["อนุมัติแล้ว แต่ลบไฟล์ไม่สำเร็จ", (d.message || "") + (d.hidden ? "\nรูปถูกซ่อนจากผลค้นหาแล้ว" : ""), "warn"]) : ["ปฏิเสธคำขอแล้ว", `อัปเดตสถานะในชีตเป็น “${d.status || "ปฏิเสธ"}”`] });
-};
-
 /* ───────── ประวัติการค้นหา ───────── */
 let H = { headers: [], rows: [] }, hf = { q: "", out: "" };
 const colOf = re => H.headers.findIndex(h => re.test(String(h)));
 async function loadHis() { const d = await api("/api/admin/history?limit=1000"); H = { headers: d.headers || [], rows: d.rows || [] }; hf = { q: "", out: "" }; renderHis(); renderTiles(); }
 function renderHis() {
   const cT = colOf(/time|เวลา|timestamp|date|วัน/i), cO = colOf(/outcome|ผล/i), cMs = colOf(/^(ms|duration)/i), cIp = colOf(/^ip$/i);
-  const rows = H.rows; $("#hisSub").textContent = rows.length ? `ล่าสุด ${fmt(rows.length)} รายการจากชีต` : "";
-  if (!H.headers.length || !rows.length) { $("#hisBox").innerHTML = '<div class="empty">ยังไม่มีประวัติการค้นหาในชีต</div>'; return; }
+  const rows = H.rows; $("#hisSub").textContent = rows.length ? `ล่าสุด ${fmt(rows.length)} รายการจากฐานข้อมูล` : "";
+  if (!H.headers.length || !rows.length) { $("#hisBox").innerHTML = '<div class="empty">ยังไม่มีประวัติการค้นหา</div>'; return; }
   const okN = cO >= 0 ? rows.filter(r => r[cO] === "ok").length : 0, nf = cO >= 0 ? rows.filter(r => r[cO] === "no_face").length : 0;
   const msv = cMs >= 0 ? rows.map(r => +r[cMs]).filter(x => x > 0) : [], avg = msv.length ? Math.round(msv.reduce((a, b) => a + b, 0) / msv.length) : 0;
   const ips = cIp >= 0 ? new Set(rows.map(r => r[cIp])).size : 0;
@@ -765,7 +709,7 @@ function save(text, name, type) { const a = Object.assign(document.createElement
 
 /* ───────── รูปที่ถูกซ่อน ───────── */
 let HID = [];
-const SRC = { manual: "แอดมินสั่ง", auto: "ระบบตรวจเจอ", sheet: "สถานะในชีต" };
+const SRC = { manual: "แอดมินสั่ง", auto: "ระบบตรวจเจอ" };
 async function loadHid() {
   const d = await api("/api/admin/hidden"); HID = d.rows || [];
   $("#hidSub").textContent = `ซ่อนอยู่ ${fmt(d.total)} รายการ` + (d.auto ? ` · ระบบซ่อนเอง ${fmt(d.auto)}` : "") + (d.autohide_paused ? " · ⚠ ระบบหยุดซ่อนอัตโนมัติชั่วคราว (ซ่อนถี่ผิดปกติ)" : "");
@@ -774,8 +718,9 @@ async function loadHid() {
 function renderHid() {
   $("#hidBox").innerHTML = HID.length ? `<div class="small-cards">${HID.map(r => `<div class="sc" data-id="${esc(r.id)}"><div class="thumb">${imgTag(r.thumb)}</div>
     <span class="tag ${r.source}">${SRC[r.source] || r.source}</span><code>${esc(r.id)}</code>
-    <a class="btn" href="${esc(r.open)}" target="_blank" rel="noopener">เปิดใน Drive</a>${r.source !== "sheet" ? '<button class="btn" type="button" data-act="unhide">คืนรูปให้ค้นเจอ</button>' : ""}</div>`).join("")}</div>
-    <p class="mu sm" style="margin-top:14px">การซ่อนไม่ได้ลบข้อมูลใบหน้า (ข้อมูลชีวมิติ) ออกจากฐานข้อมูล — ดาวน์โหลด removed.txt แล้วรัน <code>python build_index.py sync … --exclude-file removed.txt</code> เพื่อลบจริง จากนั้นอัปโหลดไฟล์ใหม่แล้วกด “โหลดฐานข้อมูลใบหน้าใหม่”</p>` : '<div class="empty">ยังไม่มีรูปที่ถูกซ่อน</div>';
+    ${r.source === "manual" && (r.by || r.at) ? `<span class="mu sm">${esc(r.by || "")}${r.at ? " · " + esc(r.at) : ""}${r.trashed ? " · ลบไฟล์ใน Drive แล้ว" : ""}</span>` : ""}
+    <a class="btn" href="${esc(r.open)}" target="_blank" rel="noopener">เปิดใน Drive</a><button class="btn" type="button" data-act="unhide">คืนรูปให้ค้นเจอ</button></div>`).join("")}</div>
+    <p class="mu sm" style="margin-top:14px">การซ่อนไม่ได้ลบข้อมูลใบหน้า (ข้อมูลชีวมิติ) ออกจากฐานข้อมูล — ดาวน์โหลด removed.txt แล้วรัน <code>python build_index.py sync … --exclude-file removed.txt</code> เพื่อลบจริง จากนั้นรัน <code>python build_index.py upload</code> แล้วกด “โหลดฐานข้อมูลใบหน้าใหม่”</p>` : '<div class="empty">ยังไม่มีรูปที่ถูกซ่อน</div>';
 }
 $("#hidBox").onclick = e => {
   const btn = e.target.closest("button[data-act=unhide]"); if (!btn) return; const id = btn.closest(".sc").dataset.id;
@@ -784,7 +729,7 @@ $("#hidBox").onclick = e => {
 };
 $("#unAutoBtn").onclick = async e => {
   const btn = e.currentTarget;
-  const go = await showModal({ kind: "warn", title: "คืนรูปที่ระบบซ่อนอัตโนมัติทั้งหมด?", msg: "รูปที่ระบบซ่อนเองจะกลับมาอยู่ในผลค้นหาทันที (รูปที่แอดมินสั่งซ่อนและรูปที่อนุมัติลบในชีตยังถูกซ่อนต่อ) — ใช้เมื่อผลค้นหาหายผิดปกติ", buttons: [{ label: "ยกเลิก", value: false }, { label: "คืนทั้งหมด", cls: "pri", value: true }] });
+  const go = await showModal({ kind: "warn", title: "คืนรูปที่ระบบซ่อนอัตโนมัติทั้งหมด?", msg: "รูปที่ระบบซ่อนเองจะกลับมาอยู่ในผลค้นหาทันที (รูปที่แอดมินสั่งซ่อนยังถูกซ่อนต่อ) — ใช้เมื่อผลค้นหาหายผิดปกติ", buttons: [{ label: "ยกเลิก", value: false }, { label: "คืนทั้งหมด", cls: "pri", value: true }] });
   if (!go) return;
   act(btn, async () => { const d = await api("/api/admin/unhide_auto", { method: "POST", body: {} }); await loadHid(); refreshStats().catch(() => {}); return d; },
     { busy: "กำลังคืนรูป…", fail: "คืนรูปไม่สำเร็จ", ok: d => ["คืนรูปแล้ว", `${fmt(d.restored)} รูปกลับมาอยู่ในผลค้นหา`] });
@@ -804,7 +749,9 @@ async function hideIds(btn, trash) {
         const lines = [`ซ่อนจากการค้นหา ${d.hidden} รูป`]; if (trash) lines.push(`ย้ายเข้าถังขยะ ${d.trashed.length} รูป`);
         if (d.trash_failed.length) lines.push(`ลบไฟล์ไม่สำเร็จ ${d.trash_failed.length} รูป: ${d.trash_failed[0].error}`);
         if (d.unknown.length) lines.push(`ไม่พบในฐานข้อมูล ${d.unknown.length} รายการ (ข้ามไป)`);
-        return [d.hidden ? (d.trash_failed.length || d.unknown.length ? "ดำเนินการแล้วบางส่วน" : "ดำเนินการเรียบร้อย") : "ไม่มีรูปที่ตรงกับฐานข้อมูล", lines.join("\n"), d.hidden && !d.trash_failed.length && !d.unknown.length ? "ok" : "warn"];
+        if (d.saved === false) lines.push(`⚠ บันทึกลงฐานข้อมูลไม่สำเร็จ (${d.save_error || "ไม่ทราบสาเหตุ"}) — รูปถูกซ่อนชั่วคราวจนกว่าเซิร์ฟเวอร์จะรีสตาร์ท`);
+        const part = d.trash_failed.length || d.unknown.length || d.saved === false;
+        return [d.hidden ? (part ? "ดำเนินการแล้วบางส่วน" : "ดำเนินการเรียบร้อย") : "ไม่มีรูปที่ตรงกับฐานข้อมูล", lines.join("\n"), d.hidden && !part ? "ok" : "warn"];
       } });
 }
 $("#hideBtn").onclick = e => hideIds(e.currentTarget, false);
@@ -815,11 +762,11 @@ let AUD = { headers: [], rows: [], source: "", note: "" }, af = "";
 async function loadAud() { const d = await api("/api/admin/auditlog"); AUD = { headers: d.headers || [], rows: d.rows || [], source: d.source, note: d.note || "" }; af = ""; renderAud(); }
 function renderAud() {
   const A = AUD;
-  $("#audSub").textContent = A.source === "memory" ? "⚠ อ่านจากชีตไม่ได้ — แสดงเฉพาะที่เก็บในเซิร์ฟเวอร์ตั้งแต่เปิดล่าสุด" : `ล่าสุด ${fmt(A.rows.length)} รายการจากชีต (แท็บ AdminLog)`;
+  $("#audSub").textContent = A.source === "memory" ? "⚠ อ่านจากฐานข้อมูลไม่ได้ — แสดงเฉพาะที่เก็บในเซิร์ฟเวอร์ตั้งแต่เปิดล่าสุด" : `ล่าสุด ${fmt(A.rows.length)} รายการจากฐานข้อมูล (ตาราง admin_logs)`;
   if (!A.headers.length || !A.rows.length) { $("#audBox").innerHTML = '<div class="empty">ยังไม่มีบันทึก</div>'; return; }
   const cR = A.headers.findIndex(h => /ผล|result/i.test(String(h))), q = af.trim().toLowerCase();
   const view = A.rows.filter(r => !q || r.some(c => String(c).toLowerCase().includes(q)));
-  $("#audBox").innerHTML = (A.source === "memory" ? `<div class="warnbar">${esc(A.note || "อ่านชีตไม่ได้")}</div>` : "") +
+  $("#audBox").innerHTML = (A.source === "memory" ? `<div class="warnbar">${esc(A.note || "อ่านฐานข้อมูลไม่ได้")}</div>` : "") +
     `<div class="row" style="margin-bottom:12px"><input class="inp" id="aq" style="flex:1 1 220px;width:auto" placeholder="ค้นหา (ชื่อแอดมิน, การกระทำ, IP …)" value="${esc(af)}"></div>
     <div class="tw"><table><thead><tr>${A.headers.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${view.slice(0, 300).map(r => `<tr>${r.map((c, i) => `<td class="${i === cR ? (String(c).includes("ล้มเหลว") ? "bad" : "good") : ""}">${esc(c)}</td>`).join("")}</tr>`).join("") || `<tr><td colspan="${A.headers.length}" class="mu">ไม่พบรายการ</td></tr>`}</tbody></table></div>
     ${view.length > 300 ? `<p class="mu sm">แสดง 300 จาก ${fmt(view.length)} รายการ</p>` : ""}`;
@@ -828,15 +775,15 @@ function renderAud() {
 
 /* ───────── ตั้งค่าระบบ ───────── */
 function renderCfg(s) {
-  const c = s.config, f = s.face_login;
+  const c = s.config, f = s.face_login, db = s.db;
   const R = [
-    [true, "ADMIN_KEY", "รหัสผ่านหน้านี้ + กุญแจที่ใช้คุยกับ Apps Script (ตั้งไว้แล้ว เพราะคุณเข้าสู่ระบบได้)"],
-    [f.admins > 0 && !f.broken, "ใบหน้าแอดมิน (admins.json / ADMIN_FACES)", f.broken ? "ไฟล์ใช้ไม่ได้ — ล็อกอินถูกปิดอยู่" : f.admins ? `ลงทะเบียนแล้ว ${f.admins} คน` : "ยังไม่มีใครลงทะเบียน — ใช้ enroll_admin.py (README ข้อ 8)"],
+    [true, "ADMIN_KEY", "รหัสผ่านเข้าหน้านี้ (ตั้งไว้แล้ว เพราะคุณเข้าสู่ระบบได้)"],
+    [c.supabase && db.hidden_loaded, "SUPABASE_URL / SUPABASE_SERVICE_KEY", !c.supabase ? "ใช้เก็บประวัติค้นหา บันทึกแอดมิน รายการรูปที่ซ่อน ใบหน้าแอดมิน และไฟล์ฐานข้อมูลใบหน้า (ใช้ service_role key เท่านั้น ห้ามใส่ในหน้าเว็บ)" : db.hidden_loaded ? "เชื่อมต่อ Supabase ได้ (อ่านตาราง hidden_photos สำเร็จ)" : "ตั้งแล้วแต่อ่านตารางไม่สำเร็จ" + (db.hidden_error ? ": " + db.hidden_error : "") + " — ตรวจว่ารัน supabase_schema.sql แล้ว และใช้ service_role key", "ตั้งแล้ว ใช้งานได้", c.supabase ? "ตั้งแล้ว แต่ยังต่อไม่ได้" : "ยังไม่ได้ตั้ง"],
+    [f.admins > 0 && !f.broken, "ใบหน้าแอดมิน", f.broken ? "ข้อมูลใช้ไม่ได้ — ล็อกอินถูกปิดอยู่ (ดูล็อกบน Render)" : f.admins ? `ลงทะเบียนแล้ว ${f.admins} คน · แหล่งข้อมูล: ${f.source}` : "ยังไม่มีใครลงทะเบียน — ใช้ enroll_admin.py (README หัวข้อ “ใบหน้าแอดมิน”)", "ลงทะเบียนแล้ว", "ยังไม่มี"],
     [c.token_secret, "TOKEN_SECRET", "ข้อความสุ่มยาว ๆ — ถ้าไม่ตั้ง การเข้าสู่ระบบจะหลุดทุกครั้งที่เซิร์ฟเวอร์รีสตาร์ท"],
-    [c.delete_sheet_url, "DELETE_SHEET_URL / SHEET_LOG_URL", "ลิงก์ Apps Script Web App — รับคำขอลบ ประวัติค้นหา บันทึกแอดมิน และสั่งลบไฟล์"],
-    [c.removed_url, "REMOVED_URL", "ลิงก์ Apps Script ตามด้วย ?action=removed — ให้รูปที่อนุมัติลบแล้วยังถูกซ่อนต่อหลังเซิร์ฟเวอร์รีสตาร์ท"],
-    [c.emb_url, "EMB_URL", "ลิงก์ไฟล์ embeddings.npz — ถ้าไม่ตั้ง ต้องมีไฟล์อยู่ในโปรเจกต์ (ฐานข้อมูลใหม่ที่โหลดผ่านหน้านี้จะไม่คงอยู่หลังรีสตาร์ท)"],
-    [c.notify, "NOTIFY_WEBHOOK_URL", "ส่งแจ้งเตือนเข้า Discord/Slack เมื่อมีคำขอลบรูป (พร้อมรหัสรูปและลิงก์ Drive) — ไม่บังคับ"],
+    [db.emb_source === "supabase" || db.emb_source === "url", "ไฟล์ฐานข้อมูลใบหน้า (embeddings.npz)", db.emb_source === "supabase" ? "โหลดจาก Supabase Storage ✓ — อัปไฟล์ใหม่ด้วย build_index.py upload แล้วกด “โหลดฐานข้อมูลใบหน้าใหม่”" : db.emb_source === "url" ? "โหลดจาก EMB_URL — แนะนำย้ายไปเก็บใน Supabase Storage" : "ใช้ไฟล์ในโปรเจกต์/เครื่อง — บน Render ไฟล์ที่โหลดผ่านหน้านี้จะหายเมื่อรีสตาร์ท ควรอัปขึ้น Supabase Storage", "โหลดจากที่เก็บกลางแล้ว", "ยังไม่ได้ตั้งที่เก็บกลาง"],
+    [c.drive_trash, "DRIVE_SCRIPT_URL / DRIVE_SCRIPT_KEY", "Apps Script ตัวเล็กสำหรับย้ายไฟล์ใน Drive เข้าถังขยะ — ไม่บังคับ (ไม่ตั้ง = ซ่อนจากการค้นหาได้อย่างเดียว ปุ่ม “ลบจาก Drive + ซ่อน” ปิดอยู่)"],
+    [c.search_log_days > 0, "SEARCH_LOG_DAYS", c.search_log_days > 0 ? `ลบประวัติการค้นหา (มี IP ของผู้ใช้) ที่เก่ากว่า ${c.search_log_days} วันทิ้งอัตโนมัติ` : "ตั้งเป็น 0 = เก็บประวัติตลอด — ควรกำหนดจำนวนวัน เพราะมี IP ของผู้ใช้", "ตั้งแล้ว", "เก็บตลอด"],
     [c.autohide && !c.autohide_paused, "AUTOHIDE_BROKEN", c.autohide_paused ? "ระบบซ่อนรูปอัตโนมัติถี่ผิดปกติ (เกินกำหนดต่อชั่วโมง) จึงหยุดซ่อนเพิ่มชั่วคราว — ถ้าผลค้นหาหาย ไปแท็บ “รูปที่ถูกซ่อน” แล้วกด “คืนรูปที่ระบบซ่อนอัตโนมัติทั้งหมด”" : "ซ่อนรูปที่เปิดจาก Drive ไม่ได้อัตโนมัติ (ตั้งเป็น 0 เพื่อปิด) — ตรวจรูปอื่นเทียบก่อนซ่อนทุกครั้ง กันซ่อนผิดตอน Google สะดุด", "ตั้งแล้ว", c.autohide ? "หยุดชั่วคราว" : "ปิดอยู่"],
     [!c.keepalive, "KEEPALIVE", c.keepalive ? "เปิดอยู่ — เซิร์ฟเวอร์ปลุกตัวเองทุก 4 นาที (กินชั่วโมงฟรีของ Render ตลอด) ถ้าใช้บอทภายนอกแล้วตั้งเป็น 0" : "ปิดอยู่ ✓ — ใช้บอทภายนอกยิง /healthz ทุก 10 นาทีแทน (ต้องไม่เกิน 14 นาที)", "ตั้งค่าถูกต้อง", "ควรปิด (=0)"]
   ];

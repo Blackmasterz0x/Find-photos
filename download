@@ -4,13 +4,17 @@ __pycache__
 # เว็บแอดมินแยกเป็นอีกเว็บ + เครื่องมือ/เอกสารที่ใช้ในเครื่อง (Codespaces) ไม่ต้องอยู่ในอิมเมจของเว็บหลัก
 admin.html
 apps_script.gs
+apps_script_drive.gs
+migrate_from_sheet.py
+supabase_schema.sql
 build_index.py
 enroll_admin.py
 admins.example.json
 README.md
 UPDATE.md
 CLAUDE.md
+archive/
 *.npz.bak-*
 admins.json.bak-*
 *.tmp
-# หมายเหตุ: admins.json (ใบหน้าแอดมิน) ต้อง "อยู่ในอิมเมจ" ถ้าใช้วิธีไฟล์ใน repo — ห้ามใส่ไว้ที่นี่
+# หมายเหตุ: ใบหน้าแอดมินเก็บใน Supabase (ตาราง admin_faces) แล้ว — admins.json ใช้เป็นทางสำรองเท่านั้น (ถ้ายังใช้ ต้องอยู่ในอิมเมจ ห้ามใส่ไว้ที่นี่ และ repo ต้องเป็น Private)

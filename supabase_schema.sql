@@ -1,0 +1,61 @@
+-- ════════════════════════════════════════════════════════════════════
+-- STSS STUDIO — ตารางทั้งหมดบน Supabase
+-- วิธีใช้: Supabase → SQL Editor → New query → วางไฟล์นี้ทั้งไฟล์ → Run (รันซ้ำได้ ไม่ทำข้อมูลเดิมหาย)
+-- ความปลอดภัย: เปิด RLS ทุกตารางและ "ไม่สร้าง policy" = กุญแจ anon/public อ่านเขียนไม่ได้เลย
+--             มีแต่เซิร์ฟเวอร์บน Render (ใช้ service_role key) ที่เข้าถึงได้ — ห้ามเอา service_role key ไปใส่ในหน้าเว็บ
+-- ════════════════════════════════════════════════════════════════════
+
+-- 1) ประวัติการค้นหา ─────────────────────────────────────────────────
+create table if not exists public.search_logs (
+  id         bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  ip         text,
+  threshold  numeric,
+  outcome    text,
+  faces      int,
+  matches    int,
+  ms         int
+);
+create index if not exists search_logs_time_idx on public.search_logs (created_at desc);
+
+-- 2) บันทึกการใช้งานแอดมิน ───────────────────────────────────────────
+create table if not exists public.admin_logs (
+  id         bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  admin      text,
+  ip         text,
+  action     text,
+  detail     text,
+  result     text
+);
+create index if not exists admin_logs_time_idx on public.admin_logs (created_at desc);
+
+-- 3) รูปที่แอดมินสั่งซ่อนถาวร (ใส่รหัสรูปในตารางนี้ตรง ๆ จาก Supabase ก็ได้ เซิร์ฟเวอร์จะอ่านรอบถัดไป) ──
+create table if not exists public.hidden_photos (
+  photo_id   text primary key,                                -- รหัสไฟล์ใน Google Drive
+  trashed    boolean     not null default false,              -- true = ย้ายไฟล์ใน Drive เข้าถังขยะแล้วด้วย
+  by_admin   text,
+  created_at timestamptz not null default now()
+);
+
+-- 4) ใบหน้าแอดมิน (ข้อมูลชีวมิติ — ห้ามเปิดให้ใครอ่านนอกจากเซิร์ฟเวอร์) ──
+create table if not exists public.admin_faces (
+  id         text primary key,                                -- รหัสสั้น ๆ เช่น a1
+  name       text        not null,                            -- ชื่อที่หน้าแอดมินแสดง และที่บันทึกลง admin_logs
+  role       text        not null default '',
+  note       text        not null default '',
+  added      text        not null default '',                 -- วันที่ลงทะเบียน (ข้อความ YYYY-MM-DD)
+  embeddings jsonb       not null,                            -- รายการเวกเตอร์ 512 ค่า 1 รูป = 1 เวกเตอร์ (เหมือน admins.json)
+  created_at timestamptz not null default now()
+);
+
+-- ── ความปลอดภัย: เปิด RLS + ถอนสิทธิ์ anon/authenticated ──
+alter table public.search_logs   enable row level security;
+alter table public.admin_logs    enable row level security;
+alter table public.hidden_photos enable row level security;
+alter table public.admin_faces   enable row level security;
+revoke all on public.search_logs, public.admin_logs, public.hidden_photos, public.admin_faces from anon, authenticated;
+
+-- 5) ที่เก็บไฟล์ฐานข้อมูลใบหน้า (private bucket) ────────────────────
+insert into storage.buckets (id, name, public) values ('stss-data', 'stss-data', false)
+on conflict (id) do update set public = false;

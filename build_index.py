@@ -3,8 +3,10 @@
 จัดการฐานข้อมูลใบหน้า (data/embeddings.npz) แบบ "เพิ่มเฉพาะรูปใหม่ / ตัดรูปที่ถูกลบ" ไม่ต้องสร้างใหม่ทั้งชุด
 
   python build_index.py info   --emb data/embeddings.npz
+  python build_index.py upload --emb data/embeddings.npz       # อัปโหลดไฟล์ขึ้น Supabase Storage (ต้องตั้ง env SUPABASE_URL + SUPABASE_SERVICE_KEY) แล้วกด "โหลดฐานข้อมูลใบหน้าใหม่" ในหน้าแอดมิน
+  python build_index.py pull   --emb data/embeddings.npz       # ดึงไฟล์ล่าสุดจาก Supabase Storage ลงเครื่อง (ก่อน sync ถ้าในเครื่องยังไม่มีไฟล์/ไม่ใช่ตัวล่าสุด)
   python build_index.py sync   --folder <DRIVE_FOLDER_ID> --api-key <KEY>          # เทียบโฟลเดอร์ Drive กับฐานข้อมูล: เพิ่มรูปใหม่ + ตัดรูปที่หายไป
-  python build_index.py sync   --folder <ID> --api-key <KEY> --exclude-file removed.txt   # รูปที่แอดมินอนุมัติลบ (บรรทัดละ id/ลิงก์) จะถูกตัดออกด้วย
+  python build_index.py sync   --folder <ID> --api-key <KEY> --exclude-file removed.txt   # รูปที่ต้องการตัดออก (บรรทัดละ id/ลิงก์ — เช่น คัดลอกจากหน้าแอดมิน แท็บรูปที่ซ่อน → ดาวน์โหลด removed.txt) จะถูกตัดออกด้วย
   python build_index.py remove --ids ID1 ID2 ...  |  --file removed.txt             # ตัดรูปออกจากฐานข้อมูลเฉยๆ ไม่ต้องต่อ Drive
   python build_index.py sync   ... --dry-run                                        # ดูก่อนว่าจะเพิ่ม/ตัดกี่รูป ยังไม่แตะไฟล์
 
@@ -170,6 +172,43 @@ def cmd_info(a):
     print(f"รูปทั้งหมด {n:,} | มีใบหน้า (ค้นเจอได้) {with_face:,} | ไม่พบใบหน้าตอนสแกน {n - with_face:,} | ใบหน้ารวม {f:,} | โมเดล {db['model']}")
 
 
+def _check_npz(path):
+    with np.load(path) as z:
+        if "names" not in z or not ("emb" in z or "embeddings" in z):
+            sys.exit(f"❌ {path} ไม่ใช่ไฟล์ฐานข้อมูลใบหน้า (ไม่มี names/emb)")
+        return len(z["names"]), len(z["emb"] if "emb" in z else z["embeddings"])
+
+
+def cmd_upload(a):
+    import supa
+    if not supa.configured():
+        sys.exit("❌ ต้องตั้ง env SUPABASE_URL และ SUPABASE_SERVICE_KEY ก่อน (ค่าเดียวกับที่ตั้งบน Render)")
+    n, f = _check_npz(a.emb)
+    mb = os.path.getsize(a.emb) / 1048576
+    print(f"อัปโหลด {a.emb} ({n:,} รูป / {f:,} ใบหน้า / {mb:.1f} MB) → Supabase Storage bucket \"{supa.bucket()}\" ไฟล์ {supa.emb_path()}")
+    if a.dry_run:
+        print("(--dry-run: ยังไม่ได้อัปโหลด)"); return
+    supa.storage_upload(a.emb)
+    print("✅ อัปโหลดแล้ว — ไปที่หน้าแอดมินกด “โหลดฐานข้อมูลใบหน้าใหม่” (หรือรอรีสตาร์ท) เว็บจะใช้ไฟล์ใหม่")
+
+
+def cmd_pull(a):
+    import supa
+    if not supa.configured():
+        sys.exit("❌ ต้องตั้ง env SUPABASE_URL และ SUPABASE_SERVICE_KEY ก่อน")
+    os.makedirs(os.path.dirname(os.path.abspath(a.emb)), exist_ok=True)
+    tmp = a.emb + ".pull"
+    supa.storage_download(tmp)
+    try:
+        n, f = _check_npz(tmp)
+    except BaseException:
+        os.remove(tmp); raise
+    if os.path.exists(a.emb):
+        backup_once(a.emb)
+    os.replace(tmp, a.emb)
+    print(f"✅ ดึงมาแล้ว: {n:,} รูป / {f:,} ใบหน้า → {a.emb}")
+
+
 def cmd_remove(a):
     ids = ids_from(a.ids, a.file)
     db = load_db(a.emb, a.model)
@@ -243,17 +282,17 @@ def cmd_sync(a, lister=list_images, fetch=download, detector=None):
                     print(f"  {done}/{len(new)} รูป | {rate:.1f} รูป/วินาที | เหลือราว {int((len(new) - done) / max(rate, 1e-6) / 60)} นาที", flush=True)
     flush()
     print(f"เสร็จ: เพิ่ม {len(new) - failed:,} รูป ({added_faces:,} ใบหน้า, ไม่พบใบหน้า {no_face:,}) ดาวน์โหลดพลาด {failed} | ฐานข้อมูลตอนนี้ {len(db['names']):,} รูป")
-    print("ขั้นต่อไป: อัปโหลด", a.emb, "ไปที่ EMB_URL แล้วกดปุ่ม “โหลดฐานข้อมูลใบหน้าใหม่” ในหน้าแอดมิน")
+    print("ขั้นต่อไป: python build_index.py upload --emb", a.emb, " แล้วกดปุ่ม “โหลดฐานข้อมูลใบหน้าใหม่” ในหน้าแอดมิน")
 
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
-    for name in ("info", "remove", "sync"):
+    for name in ("info", "remove", "sync", "upload", "pull"):
         s = sub.add_parser(name)
         s.add_argument("--emb", default="data/embeddings.npz")
         s.add_argument("--model", default=os.getenv("MODEL_NAME", "buffalo_sc"))
-        if name != "info":
+        if name not in ("info", "pull"):
             s.add_argument("--dry-run", action="store_true")
         if name == "remove":
             s.add_argument("--ids", nargs="*"); s.add_argument("--file")
@@ -272,7 +311,7 @@ def main(argv=None):
     a = p.parse_args(argv)
     if a.cmd == "sync" and not (a.api_key or a.token):
         sys.exit("ต้องระบุ --api-key (หรือ --token) สำหรับอ่าน Drive")
-    {"info": cmd_info, "remove": cmd_remove, "sync": cmd_sync}[a.cmd](a)
+    {"info": cmd_info, "remove": cmd_remove, "sync": cmd_sync, "upload": cmd_upload, "pull": cmd_pull}[a.cmd](a)
 
 
 if __name__ == "__main__":

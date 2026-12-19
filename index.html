@@ -116,8 +116,6 @@ main{width:min(780px,100%);margin:0 auto;padding:22px 16px calc(32px + env(safe-
 .btn.pri::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 42px rgba(var(--ac-rgb),calc(.75*var(--gl)));opacity:0;animation:breathe 3s ease-in-out infinite;z-index:-1}
 .btn.pri:disabled::after{animation:none}
 @keyframes breathe{50%{opacity:1}}
-.btn.danger{color:var(--warn);background:rgba(var(--warn-rgb),.09);border-color:rgba(var(--warn-rgb),.5)}
-.btn.danger:hover:not(:disabled){border-color:var(--warn);box-shadow:0 0 18px rgba(var(--warn-rgb),.4)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .btn:focus-visible,.seg input:focus-visible+span,.x:focus-visible,.card:focus-visible,.social:focus-visible,.tm-btn:focus-visible,.tm-opt:focus-visible,.tnc-link:focus-visible,.inp:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .spin{width:1.05em;height:1.05em;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:rot .7s linear infinite;flex:none}
@@ -179,7 +177,7 @@ main{width:min(780px,100%);margin:0 auto;padding:22px 16px calc(32px + env(safe-
 .lnav{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;gap:8px}
 .lnav .btn{padding:8px 0;font-size:1.3rem;line-height:1}
 .lnav span{text-align:center;color:var(--mu)}
-.lact{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.lact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .lact .btn{padding:10px 6px;font-size:.9rem;gap:6px;overflow:hidden;text-overflow:ellipsis}
 .x{position:absolute;top:calc(10px + env(safe-area-inset-top));right:14px;width:44px;height:44px;border-radius:50%;border:1px solid var(--fill-bd);background:var(--fill);color:var(--tx);font-size:1.5rem;cursor:pointer;z-index:2}
 .x:hover{border-color:var(--warn);color:var(--warn)}
@@ -187,7 +185,6 @@ main{width:min(780px,100%);margin:0 auto;padding:22px 16px calc(32px + env(safe-
 /* โมดัล */
 .modal{position:fixed;inset:0;z-index:60;background:var(--ov);display:none;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}
 .modal.on{display:flex}
-#del{z-index:70}
 .modal-box{width:min(620px,100%);max-height:min(92vh,740px);max-height:min(92dvh,740px);display:flex;flex-direction:column;background:var(--pn-solid);border:1.5px solid rgba(var(--warn-rgb),.45);border-radius:20px;box-shadow:var(--shadow),0 0 70px rgba(var(--warn-rgb),.2);animation:modalIn .4s cubic-bezier(.34,1.56,.64,1);overflow:hidden}
 @keyframes modalIn{from{opacity:0;transform:scale(.92) translateY(14px)}to{opacity:1;transform:none}}
 .modal-box::before{content:"";display:block;height:4px;flex:none;background:linear-gradient(90deg,var(--warn),var(--warn2),var(--warn))}
@@ -213,49 +210,6 @@ main{width:min(780px,100%);margin:0 auto;padding:22px 16px calc(32px + env(safe-
 .tnc-link{background:none;border:0;color:var(--mu);text-decoration:underline;font:inherit;cursor:pointer;padding:0}
 .tnc-link:hover{color:var(--ac)}
 
-/* โมดัลขอลบรูป */
-.dstep{display:flex;flex-direction:column;min-height:0;flex:1}
-.dots{display:flex;gap:6px;margin-left:auto}
-.dots b{width:22px;height:5px;border-radius:5px;background:var(--fill-bd);transition:.3s}
-.dots b.on{background:var(--warn);box-shadow:0 0 10px rgba(var(--warn-rgb),.7)}
-.dph{display:flex;gap:12px;align-items:center;padding:10px;border:1px solid var(--fill-bd);border-radius:14px;background:var(--sunk);margin-bottom:14px}
-.dph img{width:56px;height:70px;object-fit:cover;border-radius:10px;flex:none}
-.dph span{color:var(--mu);font-size:.85rem}
-.dlist{margin:0 0 6px;padding:0;list-style:none;display:grid;gap:9px}
-.dlist li{display:flex;gap:10px;color:var(--mu);align-items:flex-start}
-.dlist li::before{content:"";width:7px;height:7px;margin-top:.62em;border-radius:50%;background:var(--warn);box-shadow:0 0 8px var(--warn);flex:none}
-
-/* เพิ่มเอฟเฟกต์กรอบจับใบหน้าอัตโนมัติ */
-.cam{position:relative;width:min(100%,300px);aspect-ratio:3/4;max-height:44vh;max-height:44dvh;margin:0 auto 12px;border-radius:20px;overflow:hidden;background:#05070d;border:2px solid var(--ac);box-shadow:0 0 28px rgba(var(--ac-rgb),calc(.35*var(--gl)));display:grid;place-items:center;color:#8fb4c8}
-.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
-.cam .oval{position:absolute;inset:9% 17%;border:2px dashed rgba(255,255,255,.75);border-radius:50%;pointer-events:none;display:none}
-.cam.live .oval{display:block}
-.oval-tracker{position:absolute;inset:15% 20%;border:2px solid var(--ok);border-radius:50%;box-shadow:0 0 18px var(--ok);display:none;animation:pulseTrack 1s infinite alternate;pointer-events:none}
-.cam.tracking .oval-tracker{display:block}
-@keyframes pulseTrack{0%{transform:scale(0.98);opacity:0.8}100%{transform:scale(1.02);opacity:1}}
-.cam.check::after{content:"";position:absolute;left:0;right:0;height:3px;background:var(--ac);box-shadow:0 0 16px 4px rgba(var(--ac-rgb),.9);animation:sweepc 1.1s ease-in-out infinite alternate}
-@keyframes sweepc{from{top:8%}to{top:92%}}
-.cam .ic{width:44px;height:44px;stroke-width:1.4;color:var(--ac)}
-.cam-ph{display:grid;justify-items:center;gap:8px;text-align:center;font-size:.9rem;padding:12px}
-.vstat{padding:10px 14px;border-radius:12px;font-size:.92rem;text-align:center;border:1px solid var(--fill-bd);color:var(--mu);background:var(--sunk)}
-.vstat.ok{border-color:var(--ok);color:var(--ok);background:rgba(var(--ok-rgb),.1)}
-.vstat.err{border-color:var(--warn);color:var(--note-tx);background:rgba(var(--warn-rgb),.1)}
-.fl{display:block;margin:12px 0 5px;color:var(--mu);font-size:.85rem}
-.fl em{color:var(--warn);font-style:normal}
-.inp{width:100%;background:var(--sunk);border:1px solid var(--fill-bd);color:var(--tx);border-radius:12px;padding:11px 13px;font:inherit;font-size:16px;transition:border-color .2s,box-shadow .2s}
-.inp::placeholder{color:var(--mu);opacity:.7}
-.inp:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px rgba(var(--ac-rgb),.18)}
-.inp.bad{border-color:var(--warn);box-shadow:0 0 0 3px rgba(var(--warn-rgb),.18)}
-textarea.inp{min-height:92px;resize:vertical}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.cnt{text-align:right;font-size:.75rem;color:var(--mu);margin-top:3px}
-.mini{margin:14px 0 0!important;padding:10px 12px;font-size:.8rem;line-height:1.55;border-radius:10px;border:1px solid rgba(var(--warn-rgb),.4);background:rgba(var(--warn-rgb),.07);color:var(--mu)}
-.mini b{color:var(--warn)}
-.done{text-align:center;padding:8px 0}
-.done .big{width:64px;height:64px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;color:var(--ok);border:2px solid var(--ok);box-shadow:0 0 26px rgba(var(--ok-rgb),.5)}
-.done .big svg{width:32px;height:32px}
-.ref{display:inline-block;margin:6px 0 10px;padding:6px 16px;border-radius:99px;border:1px dashed var(--ac);color:var(--ac);font-weight:700;letter-spacing:.06em;font-size:1.1rem}
-
 footer{text-align:center;padding:6px 16px calc(36px + env(safe-area-inset-bottom))}
 .socials{display:flex;justify-content:center;gap:14px;margin-bottom:20px;flex-wrap:wrap}
 .social{display:inline-flex;align-items:center;gap:9px;padding:11px 22px;border-radius:99px;background:var(--fill);border:1px solid var(--fill-bd);color:var(--tx);font-weight:500;font-size:.95rem;transition:.25s;text-decoration:none}
@@ -279,7 +233,6 @@ footer a{color:var(--ac)}
   .btn{padding:12px 12px}
   .hide-sm{display:none}
   .lact .btn{font-size:.85rem}
-  .two{grid-template-columns:1fr}
   .modal{padding-left:8px;padding-right:8px}
   .modal-head,.modal-body,.modal-foot{padding-left:16px;padding-right:16px}
 }
@@ -299,7 +252,6 @@ footer a{color:var(--ac)}
     <symbol id="i-cam" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8 7l1.6-2.6A1.6 1.6 0 0 1 10.9 3.6h2.2a1.6 1.6 0 0 1 1.3.8L16 7"/><circle cx="12" cy="13.5" r="3.6"/></symbol>
     <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5"/><path d="M4 18v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
     <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></symbol>
-    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7"/><path d="M6 7l1 12.5A1.5 1.5 0 0 0 8.5 21h7a1.5 1.5 0 0 0 1.5-1.5L18 7"/><path d="M10 11v6M14 11v6"/></symbol>
     <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l9.5 17H2.5L12 3z"/><path d="M12 10v4"/><circle cx="12" cy="17.2" r=".4" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
     <symbol id="i-pal" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.6-1.2-1.8-1.2-3 0-1 .8-1.7 1.9-1.7H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/><circle cx="10" cy="7" r="1" fill="currentColor"/><circle cx="15" cy="7" r="1" fill="currentColor"/></symbol>
@@ -402,8 +354,8 @@ footer a{color:var(--ac)}
       <h3>3. ความพร้อมใช้งานของระบบ</h3>
       <p>ระบบพร้อมให้บริการอย่างต่อเนื่อง อย่างไรก็ตาม ในช่วงที่มีการปรับปรุงหรือรีสตาร์ทระบบ การค้นหาในครั้งนั้นอาจใช้เวลานานกว่าปกติเล็กน้อย ทางทีมผู้พัฒนาขออภัยในความไม่สะดวกมา ณ ที่นี้</p>
 
-      <h3>4. การขอลบรูปภาพ</h3>
-      <p>ผู้ที่ปรากฏอยู่ในรูปภาพสามารถยื่นคำขอให้ลบรูปนั้นออกจากระบบได้ โดยต้องผ่านการสแกนใบหน้าเพื่อยืนยันว่าตนเองปรากฏอยู่ในรูป และกรอกข้อมูลยืนยันตัวตน (ชื่อ ชั้น รหัสประจำตัว และเหตุผล) ตามความเป็นจริงและครบถ้วน ข้อมูลดังกล่าวจะถูกส่งให้ผู้ดูแลระบบเพื่อพิจารณาเท่านั้น ภาพที่ใช้สแกนยืนยันใบหน้าจะไม่ถูกบันทึกไว้ การพิจารณาใช้เวลาประมาณ 1–2 วัน และผู้ดูแลระบบขอสงวนสิทธิ์ในการปฏิเสธคำขอที่ข้อมูลไม่ครบถ้วนหรือไม่เป็นความจริง</p>
+      <h3>4. การขอให้นำรูปภาพออก</h3>
+      <p>ผู้ที่ปรากฏอยู่ในรูปภาพและต้องการให้นำรูปนั้นออกจากระบบ สามารถติดต่อทีมผู้พัฒนาตามช่องทางในข้อ 6 โดยแจ้งชื่อ ชั้น และรูป (หรือภาพหน้าจอของรูป) ที่ต้องการให้นำออก ผู้ดูแลระบบจะตรวจสอบตัวตนของผู้ขอและพิจารณา และขอสงวนสิทธิ์ในการปฏิเสธคำขอที่ข้อมูลไม่ครบถ้วนหรือไม่เป็นความจริง</p>
 
       <h3>5. ขอบเขตการใช้งานที่เหมาะสม</h3>
       <p>ผู้ใช้งานตกลงที่จะใช้บริการระบบค้นหารูปภาพนี้อย่างสุจริต โดยห้ามมิให้นำระบบไปใช้ในทางที่ผิดกฎหมาย ละเมิดสิทธิส่วนบุคคล คุกคาม หรือก่อให้เกิดความเสื่อมเสียต่อบุคคลที่สาม ทางทีมผู้พัฒนาขอสงวนสิทธิ์ในการปฏิเสธการให้บริการหรือระงับการเข้าถึงระบบ หากตรวจพบการใช้งานที่ละเมิดข้อตกลงดังกล่าว</p>
@@ -420,88 +372,6 @@ footer a{color:var(--ac)}
   </div>
 </div>
 
-<!-- ขอลบรูป -->
-<div class="modal" id="del" role="dialog" aria-modal="true" aria-labelledby="delTitle">
-  <div class="modal-box">
-    <div class="modal-head">
-      <svg class="ic" viewBox="0 0 24 24"><use href="#i-warn"/></svg>
-      <h2 id="delTitle">ขอลบรูปภาพ</h2>
-      <div class="dots" id="dDots" aria-hidden="true"><b></b><b></b><b></b></div>
-    </div>
-
-    <!-- ขั้น 1: คำเตือน -->
-    <div class="dstep" id="ds1">
-      <div class="modal-body">
-        <div class="dph"><img id="dPh" alt=""><span>รูปที่ต้องการขอลบ</span></div>
-        <h3>โปรดอ่านก่อนดำเนินการ</h3>
-        <ul class="dlist">
-          <li><span>คำขอนี้สำหรับ <b>ผู้ที่ปรากฏอยู่ในรูปนี้เท่านั้น</b> ระบบจะให้สแกนใบหน้าสดเพื่อเทียบกับคนในรูปก่อนจึงจะกรอกข้อมูลได้</span></li>
-          <li><span>ต้องกรอกชื่อ ชั้น รหัสประจำตัว และเหตุผล <b>ตามความเป็นจริงและครบถ้วน</b> การแอบอ้างหรือให้ข้อมูลเท็จจะถูกปฏิเสธ และอาจมีความรับผิดตามระเบียบของโรงเรียน</span></li>
-          <li>การส่งคำขอ <b>ไม่ได้ทำให้รูปถูกลบทันที</b> แอดมินจะตรวจสอบและพิจารณา ใช้เวลาประมาณ <b>1–2 วัน</b></li>
-          <li>ภาพที่ใช้สแกนยืนยันใบหน้า <b>ไม่ถูกบันทึก</b> ระบบเก็บเฉพาะข้อมูลที่กรอกในแบบฟอร์มเพื่อให้แอดมินพิจารณา</li>
-        </ul>
-      </div>
-      <div class="modal-foot">
-        <button class="btn" type="button" data-dclose>ยกเลิก</button>
-        <button class="btn warn" id="d1Next" type="button">ฉันเข้าใจ ดำเนินการต่อ</button>
-      </div>
-    </div>
-
-    <!-- ขั้น 2: สแกนใบหน้า (เพิ่ม Tracker จับภาพอัตโนมัติ) -->
-    <div class="dstep" id="ds2" hidden>
-      <div class="modal-body">
-        <p style="margin-bottom:12px">สแกนใบหน้าของคุณ เพื่อยืนยันว่าคุณคือคนที่อยู่ในรูปนี้</p>
-        <div class="cam" id="cam">
-          <video id="vid" playsinline muted></video>
-          <div class="oval"></div>
-          <div class="oval-tracker" id="ovalTrack"></div>
-          <div class="cam-ph" id="camPh"><svg class="ic" viewBox="0 0 24 24"><use href="#i-cam"/></svg><span>กด “เปิดกล้อง” แล้วมองกล้องตรง ๆ<br>ระบบจะประมวลผลจับใบหน้าให้อัตโนมัติ</span></div>
-        </div>
-        <div class="vstat" id="vstat">ยังไม่ได้สแกน</div>
-      </div>
-      <div class="modal-foot">
-        <button class="btn" type="button" id="d2Back">ย้อนกลับ</button>
-        <button class="btn pri" id="d2Main" type="button">เปิดกล้อง</button>
-      </div>
-    </div>
-
-    <!-- ขั้น 3: แบบฟอร์ม -->
-    <div class="dstep" id="ds3" hidden>
-      <div class="modal-body">
-        <div class="dph"><img id="dPh2" alt=""><span>ยืนยันใบหน้าแล้ว ✓<br>กรอกข้อมูลเพื่อให้แอดมินตรวจสอบ</span></div>
-        <label class="fl" for="fName">ชื่อ-นามสกุล <em>*</em></label>
-        <input class="inp" id="fName" maxlength="100" autocomplete="name" placeholder="ชื่อและนามสกุลจริง">
-        <div class="two">
-          <div><label class="fl" for="fGrade">ชั้น <em>*</em></label><input class="inp" id="fGrade" maxlength="30" placeholder="เช่น ม.5/3" autocomplete="off"></div>
-          <div><label class="fl" for="fSid">รหัสประจำตัว <em>*</em></label><input class="inp" id="fSid" maxlength="20" inputmode="text" placeholder="เช่น 12345" autocomplete="off"></div>
-        </div>
-        <label class="fl" for="fWhy">เหตุผลที่ขอลบรูป <em>*</em></label>
-        <textarea class="inp" id="fWhy" maxlength="600" placeholder="อธิบายเหตุผลโดยย่อ อย่างน้อย 10 ตัวอักษร"></textarea>
-        <div class="cnt"><span id="fCnt">0</span>/600</div>
-        <p class="mini"><b>โปรดทราบ:</b> ต้องกรอกข้อมูลตามความเป็นจริงและครบถ้วน ข้อมูลไม่ครบหรือไม่ตรงกับความจริงอาจถูกปฏิเสธ · แอดมินจะพิจารณาภายใน <b>1–2 วัน</b></p>
-        <div id="dErr" class="note" role="alert" hidden style="margin-top:12px"></div>
-      </div>
-      <div class="modal-foot">
-        <button class="btn" type="button" data-dclose>ยกเลิก</button>
-        <button class="btn warn" id="d3Send" type="button">ส่งคำขอลบรูป</button>
-      </div>
-    </div>
-
-    <!-- ขั้น 4: สำเร็จ -->
-    <div class="dstep" id="ds4" hidden>
-      <div class="modal-body">
-        <div class="done">
-          <div class="big"><svg class="ic" viewBox="0 0 24 24"><use href="#i-check"/></svg></div>
-          <h3 style="margin:0;color:var(--ok)">ส่งคำขอเรียบร้อยแล้ว</h3>
-          <div class="ref" id="dRef"></div>
-          <p>แอดมินจะตรวจสอบและพิจารณาภายใน <b>1–2 วัน</b><br>โปรดเก็บรหัสอ้างอิงนี้ไว้ หากต้องการติดตามผลให้ส่งอีเมลถึง <a href="mailto:stss_studio@stss.ac.th">stss_studio@stss.ac.th</a> พร้อมแจ้งรหัสนี้</p>
-        </div>
-      </div>
-      <div class="modal-foot"><button class="btn pri" type="button" data-dclose>เสร็จสิ้น</button></div>
-    </div>
-  </div>
-</div>
-
 <!-- ดูรูปเต็ม -->
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="ดูรูปขนาดเต็ม">
   <button class="x" id="lbX" aria-label="ปิด">×</button>
@@ -513,7 +383,6 @@ footer a{color:var(--ac)}
     <div class="lact">
       <a class="btn" id="lbDl" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24"><use href="#i-dl"/></svg>ดาวน์โหลด</a>
       <a class="btn" id="lbOpen" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24"><use href="#i-ext"/></svg><span><span class="hide-sm">เปิดใน </span>Drive</span></a>
-      <button class="btn danger" id="lbDel" type="button"><svg class="ic" viewBox="0 0 24 24"><use href="#i-trash"/></svg>ขอลบรูป</button>
     </div>
   </div>
 </div>
@@ -677,7 +546,7 @@ function render(d) {
   }
   total = d.total;
   $("#resT").innerHTML = `<svg class="ic" viewBox="0 0 24 24"><use href="#i-check"/></svg>พบรูปของคุณ ${d.total} รูป`;
-  $("#resTip").textContent = "ไม่ต้องการให้รูปของคุณอยู่ในคลัง? เปิดรูปนั้นแล้วกด “ขอลบรูป” ได้เลย";
+  $("#resTip").innerHTML = 'ต้องการให้นำรูปของคุณออกจากคลัง? <button class="tnc-link" type="button" id="tipTnc">ดูช่องทางติดต่อ</button>'; $("#tipTnc").onclick = openTnc;
   $("#grid").innerHTML = results.map((x, i) => `<button class="card" data-i="${i}" aria-label="เปิดรูปที่ ${i + 1} ความเหมือน ${x.similarity}%"><img src="${U(x.thumb)}" loading="lazy" decoding="async" alt="" referrerpolicy="no-referrer"><span class="pct">${x.similarity}%</span></button>`).join("");
   $("#grid").querySelectorAll("img").forEach(img => img.addEventListener("error", () => onImgFail(img)));
   $("#res").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -738,127 +607,10 @@ let tx = 0, ty = 0;
 $("#stage").addEventListener("touchstart", e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
 $("#stage").addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1); }, { passive: true });
 
-/* ---------- ขอลบรูป ---------- */
-const D = { id: "", token: "", step: 1, stream: null, state: "idle", busy: false, autoTimer: null };
-function dStep(n) {
-  D.step = n;
-  [1, 2, 3, 4].forEach(i => $("#ds" + i).hidden = i !== n);
-  $("#dDots").hidden = n === 4;
-  [...$("#dDots").children].forEach((b, i) => b.classList.toggle("on", i < Math.max(n - 0, 1) && i < n));
-  if (n !== 2) stopCam();
-  const b = $("#ds" + n + " .modal-body"); if (b) b.scrollTop = 0;
-}
-function openDel() {
-  const x = results[cur]; if (!x) return;
-  D.id = x.id; D.token = "";
-  $("#dPh").src = $("#dPh2").src = U(x.thumb);
-  ["fName", "fGrade", "fSid", "fWhy"].forEach(i => { $("#" + i).value = ""; $("#" + i).classList.remove("bad"); }); $("#fCnt").textContent = 0; $("#dErr").hidden = true;
-  setScan("idle"); dStep(1); $("#del").classList.add("on"); lock();
-  setTimeout(() => $("#d1Next").focus(), 50);
-}
-function closeDel() { stopCam(); $("#del").classList.remove("on"); lock(); }
-$("#lbDel").onclick = openDel;
-document.querySelectorAll("[data-dclose]").forEach(b => b.onclick = closeDel);
-$("#del").onclick = e => { if (e.target.id === "del" && D.step !== 3) closeDel(); };
-$("#d1Next").onclick = () => { dStep(2); setScan(D.token ? "ok" : "idle"); };
-$("#d2Back").onclick = () => dStep(1);
-
-function stopCam() { 
-  if (D.autoTimer) clearInterval(D.autoTimer);
-  D.autoTimer = null;
-  if (D.stream) D.stream.getTracks().forEach(t => t.stop()); 
-  D.stream = null; 
-  const v = $("#vid"); v.srcObject = null; 
-  $("#cam").classList.remove("live", "tracking"); 
-}
-
-function setScan(state, msg) {
-  D.state = state; const c = $("#cam"), v = $("#vstat"), m = $("#d2Main");
-  c.classList.toggle("check", state === "check"); c.classList.toggle("live", state === "live");
-  $("#camPh").hidden = state === "live" || state === "check";
-  v.className = "vstat"; m.disabled = false;
-  const set = (t, cls, label, dis) => { v.textContent = t; if (cls) v.classList.add(cls); m.textContent = label; m.disabled = !!dis; };
-  if (state === "idle") set("ยังไม่ได้สแกน", "", "เปิดกล้อง");
-  if (state === "live") set("วางใบหน้าให้อยู่ตรงกลาง กล้องกำลังประมวลผลจับภาพ…", "", "กำลังตรวจจับ…", true);
-  if (state === "check") set("กำลังเทียบใบหน้ากับคนในรูป…", "", "กำลังตรวจสอบ…", true);
-  if (state === "ok") set("ยืนยันใบหน้าสำเร็จ ✓ คุณคือผู้ที่อยู่ในรูปนี้", "ok", "ถัดไป");
-  if (state === "fail") set(msg || "ยืนยันไม่สำเร็จ", "err", "สแกนใหม่");
-}
-
-/* บังคับใช้ getUserMedia และตรวจจับประมวลผลใบหน้าสแกนอัตโนมัติ */
-async function startCam() {
-  if (!navigator.mediaDevices?.getUserMedia) {
-    return setScan("fail", "อุปกรณ์ของคุณไม่รองรับการเปิดกล้องสด กรุณาใช้งานผ่านสมาร์ทโฟน");
-  }
-  try {
-    D.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });
-    const v = $("#vid"); v.srcObject = D.stream; await v.play(); 
-    setScan("live");
-    
-    // แสดงเอฟเฟกต์กรอบจับใบหน้า และเริ่มสแกนอัตโนมัติหลังเปิดกล้อง 1.8 วินาที
-    $("#cam").classList.add("tracking");
-    if (D.autoTimer) clearInterval(D.autoTimer);
-    D.autoTimer = setTimeout(() => {
-      if (D.state === "live") snap();
-    }, 1800);
-  } catch { 
-    stopCam(); 
-    setScan("fail", "ไม่สามารถเปิดกล้องได้ กรุณาอนุญาตให้สิทธิ์การเข้าถึงกล้องเบราว์เซอร์"); 
-  }
-}
-
-async function snap() {
-  const v = $("#vid"); if (!v.videoWidth) return;
-  const k = Math.min(1, 1024 / Math.max(v.videoWidth, v.videoHeight));
-  const c = Object.assign(document.createElement("canvas"), { width: Math.round(v.videoWidth * k), height: Math.round(v.videoHeight * k) });
-  c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
-  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", .9));
-  stopCam(); verify(blob);
-}
-
-async function verify(blob) {
-  setScan("check");
-  try {
-    const fd = new FormData(); fd.append("file", blob, "scan.jpg"); fd.append("photo_id", D.id);
-    const r = await req("/api/delete/verify", { method: "POST", body: fd }, { retries: 2, timeout: 60000 });
-    if (!r.ok) return setScan("fail", errMsg(r));
-    if (!r.d.success) return setScan("fail", r.d.message);
-    D.token = r.d.token; setScan("ok"); setTimeout(() => { if (D.step === 2 && D.state === "ok") dStep(3); }, 900);
-  } catch (e) { setScan("fail", netMsg(e)); }
-}
-
-$("#d2Main").onclick = () => { 
-  if (D.state === "ok") return dStep(3); 
-  if (D.state === "idle" || D.state === "fail") startCam(); 
-};
-
-document.addEventListener("visibilitychange", () => { if (document.hidden && D.state === "live") { stopCam(); setScan("idle"); } });
-
-$("#fWhy").addEventListener("input", e => { $("#fCnt").textContent = e.target.value.length; });
-async function sendDel() {
-  if (D.busy) return;
-  const v = { name: $("#fName").value.trim(), grade: $("#fGrade").value.trim(), student_id: $("#fSid").value.trim(), reason: $("#fWhy").value.trim() };
-  const bad = { fName: v.name.length < 2, fGrade: !v.grade, fSid: !/^[0-9A-Za-z\-/]{3,20}$/.test(v.student_id), fWhy: v.reason.length < 10 };
-  Object.entries(bad).forEach(([id, b]) => $("#" + id).classList.toggle("bad", b));
-  const e = $("#dErr");
-  if (Object.values(bad).some(Boolean)) { e.hidden = false; e.textContent = "กรุณากรอกข้อมูลให้ครบถ้วนและถูกต้อง (รหัสประจำตัวใช้ตัวเลข/ตัวอักษรภาษาอังกฤษ 3–20 ตัว เหตุผลอย่างน้อย 10 ตัวอักษร)"; return; }
-  e.hidden = true; D.busy = true;
-  const b = $("#d3Send"); b.disabled = true; b.innerHTML = '<span class="spin"></span>กำลังส่ง…';
-  try {
-    const r = await req("/api/delete/request", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: D.token, ...v }) }, { timeout: 40000 });
-    if (r.ok && r.d.success) { $("#dRef").textContent = r.d.ref; D.token = ""; return dStep(4); }
-    if (r.status === 400) { D.token = ""; dStep(2); return setScan("fail", errMsg(r)); }
-    e.hidden = false; e.textContent = errMsg(r);
-  } catch (x) { e.hidden = false; e.textContent = netMsg(x); }
-  finally { D.busy = false; b.disabled = false; b.textContent = "ส่งคำขอลบรูป"; }
-}
-$("#d3Send").onclick = sendDel;
-
 /* ---------- คีย์ลัด ---------- */
 addEventListener("keydown", e => {
   if (e.key === "Escape") {
     if ($("#tm").classList.contains("open")) return tmSet(false);
-    if ($("#del").classList.contains("on")) return closeDel();
     if ($("#tnc").classList.contains("on")) return closeTnc();
     if ($("#lb").classList.contains("on")) return hide();
   }

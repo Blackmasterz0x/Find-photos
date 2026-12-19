@@ -1,4 +1,4 @@
-import asyncio, base64, hashlib, hmac, io, json, os, queue, random, re, secrets, threading, time, traceback, urllib.error, urllib.parse, urllib.request
+import asyncio, base64, hashlib, hmac, io, json, math, os, queue, random, re, secrets, threading, time, traceback, urllib.error, urllib.parse, urllib.request
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
@@ -14,35 +14,34 @@ from insightface.app import FaceAnalysis
 from PIL import Image, ImageOps
 from pydantic import BaseModel, Field
 
+import supa                                              # ตัวเชื่อม Supabase (supa.py) — ฐานข้อมูล + ที่เก็บไฟล์
+
 MODEL = os.getenv("MODEL_NAME", "buffalo_sc")
 ORIGINS = os.getenv("ALLOWED_ORIGINS", "*").split(",")
-SHEET_LOG_URL = os.getenv("SHEET_LOG_URL", "")
-DELETE_SHEET_URL = os.getenv("DELETE_SHEET_URL", "") or SHEET_LOG_URL
-EMB_URL = os.getenv("EMB_URL", "")
+# ข้อมูลทั้งหมดอยู่บน Supabase (ตั้ง SUPABASE_URL + SUPABASE_SERVICE_KEY — อ่านใน supa.py) ไม่ตั้ง = ค้นหารูปได้ปกติ แต่ไม่มีการบันทึกประวัติ/ใบหน้าแอดมินจากฐานข้อมูล
+EMB_URL = os.getenv("EMB_URL", "")                       # (ไม่บังคับ) ลิงก์ดาวน์โหลด embeddings.npz — ใช้เมื่อไม่ได้เก็บไฟล์ไว้ใน Supabase Storage
 SELF_URL = os.getenv("KEEPALIVE_URL", "") or os.getenv("RENDER_EXTERNAL_URL", "")
 KEEPALIVE_SEC = max(60, int(os.getenv("KEEPALIVE_SEC", "240")))
-DELETE_MIN_SIM = float(os.getenv("DELETE_MIN_SIM", "0.42"))
 TOKEN_SECRET = (os.getenv("TOKEN_SECRET") or secrets.token_hex(32)).encode()
-TOKEN_TTL = 20 * 60
 MAX_BYTES = 10 * 1024 * 1024
 RATE_PER_MIN = int(os.getenv("RATE_PER_MIN", "12"))      # ค้นหา/นาที/IP (โรงเรียนใช้ Wi-Fi เดียวกัน IP ซ้ำกันได้ ปรับเพิ่มได้)
-DELETE_RATE = int(os.getenv("DELETE_RATE", "8"))         # ขั้นตอนขอลบ/10 นาที/IP
 MAX_PARALLEL = int(os.getenv("MAX_PARALLEL", "2"))
 TZ_TH = timezone(timedelta(hours=7))
+SEARCH_LOG_DAYS = max(0, int(os.getenv("SEARCH_LOG_DAYS", "90")))   # ลบประวัติการค้นหา (มี IP) ที่เก่ากว่ากี่วันทิ้งอัตโนมัติ — 0 = เก็บตลอด
 
-# ── รูปที่ถูกลบ (ซ่อนจากผลค้นหา) ──
-REMOVED_URL = os.getenv("REMOVED_URL", "")               # URL (เช่น Apps Script ?action=removed) ที่คืนรายชื่อ photo_id ที่อนุมัติลบแล้ว
-REMOVED_REFRESH_SEC = max(60, int(os.getenv("REMOVED_REFRESH_SEC", "300")))
+# ── รูปที่ถูกซ่อน ──
+HIDDEN_REFRESH_SEC = max(60, int(os.getenv("HIDDEN_REFRESH_SEC", "300")))   # อ่านตาราง hidden_photos ใหม่ทุกกี่วินาที (เผื่อแก้ในหน้า Supabase ตรง ๆ)
+DRIVE_SCRIPT_URL = os.getenv("DRIVE_SCRIPT_URL", "")     # (ไม่บังคับ) Web app ของ apps_script_drive.gs — ไว้ย้ายไฟล์ใน Drive เข้าถังขยะเท่านั้น
+DRIVE_SCRIPT_KEY = os.getenv("DRIVE_SCRIPT_KEY", "")     # รหัสลับที่ตั้งตรงกันใน Script properties (ใช้คนละตัวกับ ADMIN_KEY)
 AUTOHIDE = os.getenv("AUTOHIDE_BROKEN", "1") != "0"      # ซ่อนรูปที่ตรวจแล้วว่าเปิดจาก Drive ไม่ได้ (ปิดด้วย 0)
 AUTOHIDE_MAX = max(1, int(os.getenv("AUTOHIDE_MAX_PER_HOUR", "30")))   # ซ่อนอัตโนมัติได้ไม่เกินกี่รูปต่อชั่วโมง — เกินแล้วหยุดซ่อน (กันรูปดีโดนซ่อนยกแผงตอน Google/เน็ตมีปัญหา)
 AUTO_TIMES = deque()                                     # เวลาที่ระบบซ่อนรูปอัตโนมัติแต่ละครั้ง (ย้อนหลัง 1 ชม.)
 # ── แอดมิน ──
-ADMIN_KEY = os.getenv("ADMIN_KEY", "")                   # รหัสผ่านแอดมิน (ไม่ตั้ง = ปิดทั้งระบบแอดมิน) และเป็น key ที่ Apps Script ใช้ตรวจ
-ADMINS_FILE = os.getenv("ADMINS_FILE", "admins.json")    # ใบหน้าแอดมิน (สร้างด้วย enroll_admin.py) — หรือใส่ JSON ทั้งก้อนใน env ADMIN_FACES
+ADMIN_KEY = os.getenv("ADMIN_KEY", "")                   # รหัสผ่านแอดมิน (ไม่ตั้ง = ปิดทั้งระบบแอดมิน)
+ADMINS_FILE = os.getenv("ADMINS_FILE", "admins.json")    # ทางสำรอง: ใบหน้าแอดมินจากไฟล์ (ใช้เมื่อใน Supabase ยังไม่มี) — หรือใส่ JSON ทั้งก้อนใน env ADMIN_FACES
 ADMIN_REQUIRE_FACE = os.getenv("ADMIN_REQUIRE_FACE", "auto")   # auto = บังคับสแกนใบหน้าเมื่อมีใบหน้าลงทะเบียนแล้ว | 1 = บังคับเสมอ | 0 = ใช้รหัสผ่านอย่างเดียว
-ADMIN_FACE_MIN_SIM = float(os.getenv("ADMIN_FACE_MIN_SIM", "0.5"))   # ความเหมือนขั้นต่ำ (เข้มกว่าการยืนยันขอลบรูป 0.42)
+ADMIN_FACE_MIN_SIM = float(os.getenv("ADMIN_FACE_MIN_SIM", "0.5"))   # ความเหมือนขั้นต่ำของการสแกนใบหน้าแอดมิน
 ADMIN_SESSION_HOURS = max(1, int(os.getenv("ADMIN_SESSION_HOURS", "8")))
-NOTIFY_WEBHOOK_URL = os.getenv("NOTIFY_WEBHOOK_URL", "")  # (ไม่บังคับ) Discord/Slack webhook แจ้งเตือนเมื่อมีคำขอลบรูปใหม่
 GONE_FILE = "data/gone.json"
 IDX_PATH = "data/embeddings.npz"
 
@@ -53,23 +52,39 @@ def empty_ix():
 
 
 # S["ix"] เป็น "ภาพนิ่งของฐานข้อมูล" ทั้งก้อน — โหลดใหม่แล้วสลับทีเดียว ระหว่างนั้นคำค้นหาที่กำลังทำงานจะไม่เห็นข้อมูลครึ่ง ๆ กลาง ๆ
-S = {"fa": None, "ix": empty_ix(), "src": "local"}
+S = {"fa": None, "ix": empty_ix(), "src": "local", "emb_src": "-"}
 hits = defaultdict(deque)
-dhits = defaultdict(deque)
 bhits = defaultdict(deque)
 ahits = defaultdict(deque)
 used_tokens = {}
 gate = threading.BoundedSemaphore(MAX_PARALLEL)
 verify_gate = threading.BoundedSemaphore(3)
 GONE_LOCK = threading.Lock()
-GONE_AUTO, GONE_REMOTE, GONE_MANUAL = set(), set(), set()   # AUTO = ระบบตรวจเจอว่าเปิดไม่ได้เอง, REMOTE = มาจากชีต (REMOVED_URL), MANUAL = แอดมินสั่งซ่อน/อนุมัติผ่านหน้า /admin
+GONE_AUTO, GONE_MANUAL = set(), set()                    # AUTO = ระบบตรวจเจอว่าเปิดไม่ได้เอง (เก็บในเครื่องเท่านั้น), MANUAL = แอดมินสั่งซ่อนผ่านหน้า /admin (เก็บในตาราง hidden_photos)
+HIDDEN_META = {}                                         # photo_id -> {by, at, trashed} ของรายการ MANUAL (แสดงในหน้าแอดมิน)
+HIDDEN_STATE = {"ok": False, "error": ""}                # อ่านตาราง hidden_photos สำเร็จหรือยัง
+TODAY_CACHE = {"t": 0.0, "n": -1}
+HISTORY_HEADERS = ["เวลา", "IP", "ความเหมือนขั้นต่ำ", "ผลลัพธ์", "ใบหน้าที่พบ", "รูปที่ตรง", "ms"]
 checked = {}                                             # photo_id -> เวลาที่ตรวจล่าสุด (กันตรวจซ้ำถี่ ๆ)
 STARTED = time.time()
 
 
+def th_time(v) -> str:
+    """เวลาจากฐานข้อมูล (ISO, UTC) -> "YYYY-MM-DD HH:MM:SS" เวลาไทย — เขียนเองเพราะ datetime.fromisoformat ของ Python 3.10 อ่านเศษวินาทีบางแบบไม่ได้"""
+    m = re.match(r"^(\d{4})-(\d\d)-(\d\d)[T ](\d\d):(\d\d):(\d\d)(?:\.\d+)?(Z|[+-]\d\d(?::?(\d\d))?)?$", str(v or "").strip())
+    if not m:
+        return str(v or "")
+    y, mo, d, h, mi, se = (int(x) for x in m.groups()[:6])
+    tz, off = m.group(7), timezone.utc
+    if tz and tz != "Z":
+        mins = int(tz[1:3]) * 60 + int(m.group(8) or 0)
+        off = timezone(timedelta(minutes=mins if tz[0] == "+" else -mins))
+    return datetime(y, mo, d, h, mi, se, tzinfo=off).astimezone(TZ_TH).strftime("%Y-%m-%d %H:%M:%S")
+
+
 # ───────────────────────── รูปที่ถูกลบ ─────────────────────────
 def gone_ids():
-    return GONE_AUTO | GONE_REMOTE | GONE_MANUAL
+    return GONE_AUTO | GONE_MANUAL
 
 
 def build_mask(names):
@@ -113,25 +128,28 @@ def parse_ids(raw: str):
     return set(DRIVE_ID.findall(raw))
 
 
-def fetch_removed():
-    if not REMOVED_URL:
+def load_hidden():
+    """อ่านรายการรูปที่แอดมินสั่งซ่อนจากตาราง hidden_photos — อ่านไม่ได้ = ใช้รายการเดิมต่อ (ห้ามเขียนทับด้วยรายการว่าง)"""
+    if not supa.configured():
         return
     try:
-        with urllib.request.urlopen(urllib.request.Request(REMOVED_URL, headers={"User-Agent": "stss-removed"}), timeout=25) as r:
-            raw = r.read(4_000_000).decode("utf-8", "replace")
-        if raw.lstrip()[:1] == "<":                       # ได้หน้า HTML (เช่น Apps Script error/ล็อกอิน) ห้ามเอามาเขียนทับรายการเดิม
-            raise ValueError("ได้หน้า HTML แทนรายการ id")
-        ids = parse_ids(raw)
+        rows = supa.select_all("hidden_photos", {"select": "photo_id,trashed,by_admin,created_at", "order": "created_at.asc"})
     except Exception as e:
-        print(f"[removed] ดึงรายการรูปที่ลบไม่สำเร็จ (ใช้รายการเดิมต่อ): {e}", flush=True)
+        HIDDEN_STATE.update(ok=False, error=str(e)[:200])
+        print(f"[hidden] อ่านตาราง hidden_photos ไม่สำเร็จ (ใช้รายการเดิมต่อ): {e}", flush=True)
         return
+    ids = {str(r["photo_id"]) for r in rows}
+    meta = {str(r["photo_id"]): {"by": r.get("by_admin") or "", "at": th_time(r.get("created_at")), "trashed": bool(r.get("trashed"))} for r in rows}
     with GONE_LOCK:
-        changed = ids != GONE_REMOTE
-        GONE_REMOTE.clear(); GONE_REMOTE.update(ids)
+        changed = ids != GONE_MANUAL
+        GONE_MANUAL.clear(); GONE_MANUAL.update(ids)
+        HIDDEN_META.clear(); HIDDEN_META.update(meta)
         if changed:
             refresh_mask()
     if changed:
-        print(f"[removed] อัปเดตรายการรูปที่ซ่อน: {len(ids)} รูป", flush=True)
+        save_gone_file()
+        print(f"[hidden] อัปเดตรายการรูปที่แอดมินซ่อน: {len(ids)} รูป", flush=True)
+    HIDDEN_STATE.update(ok=True, error="")
 
 
 def drive_state(pid: str):
@@ -184,23 +202,48 @@ def drive_reachable() -> bool:
 
 
 # ───────────────────────── เริ่มระบบ ─────────────────────────
-def download_embeddings():
-    """โหลดไฟล์ฐานข้อมูลลงไฟล์ชั่วคราวก่อน ตรวจว่าอ่านได้ แล้วค่อยสลับ — ถ้าโหลดค้างครึ่งทาง ไฟล์เดิมจะไม่พัง"""
+def fetch_embeddings():
+    """ดาวน์โหลดไฟล์ฐานข้อมูลใบหน้าลงไฟล์ชั่วคราว ตรวจว่าอ่านได้ แล้วค่อยสลับ — ดาวน์โหลดค้างครึ่งทางไฟล์เดิมไม่พัง
+    ลำดับที่มา: Supabase Storage → EMB_URL คืนค่าชื่อที่มา หรือ None ถ้าไม่ได้ตั้งที่มาไว้เลย"""
     os.makedirs("data", exist_ok=True)
     tmp = IDX_PATH + ".tmp"
-    urllib.request.urlretrieve(EMB_URL, tmp)
-    with np.load(tmp) as z:
-        if "names" not in z or not ("embeddings" in z or "emb" in z):
-            raise ValueError("ไฟล์ที่ดาวน์โหลดไม่ใช่ embeddings.npz ที่ถูกต้อง (EMB_URL อาจได้หน้า HTML)")
+    src, errs = None, []
+    if supa.configured():
+        try:
+            supa.storage_download(tmp); src = "supabase"
+        except Exception as e:
+            errs.append(f"Supabase Storage: {e}")
+    if src is None and EMB_URL:
+        try:
+            urllib.request.urlretrieve(EMB_URL, tmp); src = "url"
+        except Exception as e:
+            errs.append(f"EMB_URL: {e}")
+    if src is None:
+        if errs:
+            raise RuntimeError("; ".join(errs))
+        return None
+    try:
+        with np.load(tmp) as z:
+            if "names" not in z or not ("embeddings" in z or "emb" in z):
+                raise ValueError("ไฟล์ที่ดาวน์โหลดไม่ใช่ embeddings.npz ที่ถูกต้อง")
+    except Exception:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+        raise
     os.replace(tmp, IDX_PATH)
+    return src
 
 
 def load_index(force_download=False):
-    if (force_download or not os.path.exists(IDX_PATH)) and EMB_URL:
-        download_embeddings()
+    if force_download or not os.path.exists(IDX_PATH):
+        src = fetch_embeddings()
+        if src:
+            S["emb_src"] = src
     if not os.path.exists(IDX_PATH):
-        print("⚠️ ไม่พบ data/embeddings.npz — รัน build_index.py ก่อน", flush=True)
+        print("⚠️ ไม่พบ data/embeddings.npz — อัปโหลดไฟล์ฐานข้อมูลใบหน้าขึ้น Supabase Storage (python build_index.py upload) หรือรัน build_index.py ในเครื่อง", flush=True)
         return False
+    if S["emb_src"] == "-":
+        S["emb_src"] = "local"
     z = np.load(IDX_PATH)
     emb = z["embeddings"] if "embeddings" in z else z["emb"]
     inv = np.empty(len(emb), np.float32)
@@ -216,7 +259,7 @@ def load_index(force_download=False):
     with GONE_LOCK:                                    # สร้างหน้ากากซ่อนรูปกับสลับฐานข้อมูลใต้ล็อกเดียวกัน กันพลาดช่วงที่มีคนเพิ่งซ่อนรูปพอดี
         ix["hide"] = build_mask(names)
         S["ix"], S["src"] = ix, "drive"               # สลับทีเดียว
-    print(f"✅ พร้อมใช้งาน: {len(names)} รูป / {len(emb)} ใบหน้า / ซ่อนอยู่ {int(ix['hide'].sum())} รูป / โมเดล {MODEL}", flush=True)
+    print(f"✅ พร้อมใช้งาน: {len(names)} รูป / {len(emb)} ใบหน้า / ซ่อนอยู่ {int(ix['hide'].sum())} รูป / โมเดล {MODEL} / ที่มาไฟล์: {S['emb_src']}", flush=True)
     return True
 
 
@@ -229,7 +272,8 @@ def load_all():
         print("❌ โหลดโมเดลไม่สำเร็จ:\n" + traceback.format_exc(), flush=True)
         return
     load_gone_file()
-    fetch_removed()
+    load_hidden()
+    load_admins()                                      # ถ้าอ่านไม่สำเร็จ ลูป maintenance จะลองใหม่เอง (ระหว่างนั้นล็อกอินแอดมินถูกปิด ไม่ถอยไปใช้รหัสผ่านอย่างเดียว)
     for attempt in range(1, 7):                        # เดิมถ้าดาวน์โหลดฐานข้อมูลพลาดครั้งเดียว ระบบจะค้างว่า "กำลังเริ่มทำงาน" ตลอดไปโดยไม่มี log
         try:
             load_index()
@@ -246,25 +290,45 @@ def _ping_self():
         print(f"[keepalive] ping ไม่สำเร็จ: {e}", flush=True)
 
 
+def purge_search_logs():
+    """ลบประวัติการค้นหาที่เก่ากว่า SEARCH_LOG_DAYS วัน (ในนั้นมี IP ของผู้ใช้ — ไม่เก็บไว้เกินจำเป็น)"""
+    if not (supa.configured() and SEARCH_LOG_DAYS):
+        return
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=SEARCH_LOG_DAYS)).isoformat()
+    try:
+        supa.delete("search_logs", {"created_at": "lt." + cutoff}, returning=False)
+    except Exception as e:
+        print(f"[db] ลบประวัติค้นหาเก่าไม่สำเร็จ: {e}", flush=True)
+
+
 async def maintenance():
-    last_ping = last_rm = time.time()
+    now = time.time()
+    last_ping = last_hid = last_adm = now
+    last_purge = now - 86400 + 600                     # ลบประวัติเก่ารอบแรก ~10 นาทีหลังเปิดเครื่อง แล้วทุก 24 ชม.
     while True:
         await asyncio.sleep(30)
         now = time.time()
         if SELF_URL and os.getenv("KEEPALIVE", "1") != "0" and now - last_ping >= KEEPALIVE_SEC:
             last_ping = now
             await asyncio.to_thread(_ping_self)
-        if REMOVED_URL and now - last_rm >= REMOVED_REFRESH_SEC:
-            last_rm = now
-            await asyncio.to_thread(fetch_removed)
+        if supa.configured() and S["fa"] is not None and now - last_hid >= HIDDEN_REFRESH_SEC:
+            last_hid = now
+            await asyncio.to_thread(load_hidden)
+        if S["fa"] is not None and (not ADMINS_STATE["loaded"] or ADMINS_STATE["broken"]) and now - last_adm >= 120:
+            last_adm = now
+            await asyncio.to_thread(load_admins)
+        if now - last_purge >= 86400:
+            last_purge = now
+            await asyncio.to_thread(purge_search_logs)
         prune()
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     if not os.getenv("TOKEN_SECRET"):
-        print("⚠️ ไม่ได้ตั้ง TOKEN_SECRET — ทุกครั้งที่เซิร์ฟเวอร์รีสตาร์ท ใบยืนยันใบหน้าของผู้ใช้ที่กำลังกรอกแบบฟอร์มลบรูปจะใช้ไม่ได้", flush=True)
-    load_admins()
+        print("⚠️ ไม่ได้ตั้ง TOKEN_SECRET — ทุกครั้งที่เซิร์ฟเวอร์รีสตาร์ท แอดมินที่ล็อกอินค้างอยู่จะต้องล็อกอินใหม่", flush=True)
+    if not supa.configured():
+        print("⚠️ ไม่ได้ตั้ง SUPABASE_URL / SUPABASE_SERVICE_KEY — ค้นหารูปได้ แต่ไม่มีประวัติการค้นหา/บันทึกแอดมิน/รายการรูปที่ซ่อนถาวร/ใบหน้าแอดมินจากฐานข้อมูล", flush=True)
     if not ADMIN_KEY:
         print("ℹ️ ไม่ได้ตั้ง ADMIN_KEY — ระบบแอดมินปิดอยู่", flush=True)
     task = asyncio.create_task(maintenance())
@@ -321,7 +385,7 @@ def guard(request: Request):
 def prune():
     now = time.time()
     # list(...) ก่อนวน: prune ทำงานในลูปหลัก ขณะที่ endpoint ทำงานในเธรดอื่น ถ้าวนตรง ๆ แล้วมีคนเพิ่ม key พอดีจะ error "dictionary changed size"
-    for bucket, win in ((hits, 60), (dhits, 3600), (bhits, 3600), (ahits, 3600)):
+    for bucket, win in ((hits, 60), (bhits, 3600), (ahits, 3600)):
         for k in [k for k, q in list(bucket.items()) if not q or now - q[-1] > win]:
             bucket.pop(k, None)
     for k in [k for k, exp in list(used_tokens.items()) if exp < now]:
@@ -330,35 +394,74 @@ def prune():
         checked.pop(k, None)
 
 
-# แก้ไข post_json ให้รองรับ Redirect 302 ของ Google Apps Script แบบไม่เสีย Payload
-def post_json(url, row, timeout=10):
-    data_bytes = json.dumps(row).encode("utf-8")
-    curr_url = url
-    for _ in range(3):
-        req = urllib.request.Request(curr_url, data=data_bytes, headers={"Content-Type": "application/json"}, method="POST")
+class BatchWriter:
+    """คิวเขียนตารางใน Supabase เบื้องหลัง — รวมหลายแถวส่งทีเดียว (≤ batch แถว / flush วินาที) ไม่ให้หน้าเว็บช้า ล้มแล้วไม่ทำให้คำขอของผู้ใช้พัง"""
+
+    def __init__(self, table, maxsize=2000, batch=50, flush=1.5):
+        self.table, self.batch, self.flush = table, batch, flush
+        self.q = queue.Queue(maxsize=maxsize)
+        self.state = {"sent": 0, "failed": 0, "last_error": "", "worker": False}
+        self._lock = threading.Lock()
+
+    def put(self, row: dict):
+        if not supa.configured():
+            return
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
-                return resp.read()
-        except urllib.error.HTTPError as e:
-            if e.code in (301, 302, 303, 307, 308) and "Location" in e.headers:
-                curr_url = e.headers["Location"]
-                continue
-            raise e
+            self.q.put_nowait(row)
+        except queue.Full:
+            self.state["failed"] += 1
+            return
+        with self._lock:
+            if not self.state["worker"]:
+                self.state["worker"] = True
+                threading.Thread(target=self._run, daemon=True).start()
+
+    def _send(self, rows):
+        try:
+            supa.insert(self.table, rows)
+            self.state["sent"] += len(rows)
+            self.state["last_error"] = ""
+        except supa.SupaError as e:
+            if 400 <= e.status < 500 and len(rows) > 1:      # แถวใดแถวหนึ่งไม่ผ่านเงื่อนไขตาราง — ส่งทีละแถวเพื่อไม่ให้แถวดีพลอยหายไปด้วย
+                for r in rows:
+                    self._send([r])
+                return
+            self.state["failed"] += len(rows)
+            self.state["last_error"] = str(e)[:200]
+            print(f"[db] เขียนตาราง {self.table} ไม่สำเร็จ ({len(rows)} แถว): {e}", flush=True)
+
+    def _run(self):
+        while True:
+            rows = [self.q.get()]
+            end = time.time() + self.flush
+            while len(rows) < self.batch:
+                left = end - time.time()
+                if left <= 0:
+                    break
+                try:
+                    rows.append(self.q.get(timeout=left))
+                except queue.Empty:
+                    break
+            try:
+                self._send(rows)
+            except Exception as e:                           # เธรดนี้ห้ามตายเงียบ ๆ
+                self.state["failed"] += len(rows)
+                self.state["last_error"] = str(e)[:200]
 
 
-def send_to_sheet(row: dict):
-    if not SHEET_LOG_URL:
-        return
-    try:
-        post_json(SHEET_LOG_URL, row, timeout=8)
-    except Exception as e:
-        print(f"[sheet] ส่ง log เข้าชีตไม่สำเร็จ: {e}", flush=True)
+SEARCHLOG = BatchWriter("search_logs")
+AUDIT = BatchWriter("admin_logs", maxsize=1000, batch=20, flush=1.0)
 
 
-def log(ip, thr, outcome, t0, bg: BackgroundTasks, faces=0, matches=0):
+def utc_now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def log(ip, thr, outcome, t0, bg: BackgroundTasks = None, faces=0, matches=0):
     ms = int((time.time() - t0) * 1000)
     print(f"[search] ip={ip} thr={thr} outcome={outcome} faces={faces} matches={matches} ms={ms}", flush=True)
-    bg.add_task(send_to_sheet, {"type": "search", "ip": ip, "threshold": thr, "outcome": outcome, "faces": faces, "matches": matches, "ms": ms})
+    SEARCHLOG.put({"created_at": utc_now(), "ip": str(ip)[:64], "threshold": round(thr, 3) if math.isfinite(thr) else None,
+                   "outcome": outcome, "faces": faces, "matches": matches, "ms": ms})
 
 
 def read_image(file: UploadFile):
@@ -385,28 +488,6 @@ def detect(bgr):
 def need_ready():
     if S["fa"] is None:
         raise HTTPException(503, "ระบบกำลังเริ่มทำงาน ลองใหม่อีกครั้งในอีกสักครู่")
-
-
-# ───────────────────────── ใบยืนยันใบหน้า (token) ─────────────────────────
-def make_token(photo_id: str, sim: float) -> str:
-    body = base64.urlsafe_b64encode(json.dumps({"p": photo_id, "s": round(sim, 3), "e": int(time.time()) + TOKEN_TTL, "n": secrets.token_hex(6)}).encode()).decode()
-    return body + "." + hmac.new(TOKEN_SECRET, body.encode(), hashlib.sha256).hexdigest()
-
-
-def read_token(tok: str):
-    try:
-        body, sig = tok.split(".", 1)
-        if not hmac.compare_digest(sig, hmac.new(TOKEN_SECRET, body.encode(), hashlib.sha256).hexdigest()):
-            return None
-        d = json.loads(base64.urlsafe_b64decode(body.encode()))
-        return d if d["e"] > time.time() else None
-    except Exception:
-        return None
-
-
-def clean(s: str, n: int) -> str:
-    s = re.sub(r"\s+", " ", (s or "").replace("\x00", "")).strip()[:n]
-    return "'" + s if s[:1] in ("=", "+", "-", "@") else s
 
 
 # ───────────────────────── API ─────────────────────────
@@ -482,7 +563,7 @@ def broken(request: Request, body: BrokenReq, background_tasks: BackgroundTasks)
         refresh_mask()
     save_gone_file()
     print(f"[broken] ซ่อนรูปที่เปิดจาก Drive ไม่ได้: {pid}", flush=True)
-    background_tasks.add_task(send_to_sheet, {"type": "photo_gone", "photo_id": pid, "photo_url": f"https://drive.google.com/file/d/{pid}/view", "ip": ip})
+    audit("ระบบ", ip, "ซ่อนรูปอัตโนมัติ", f"รหัส {pid} · {drive_link(pid)} (เปิดจาก Drive ไม่ได้ ตรวจ 2 รอบ)")
     return {"dead": True}
 
 
@@ -490,11 +571,11 @@ def broken(request: Request, body: BrokenReq, background_tasks: BackgroundTasks)
 # ล็อกอิน 2 ขั้น
 #   (1) POST /api/admin/login  {password}  → ผ่านแล้วได้ "pre-token" อายุ 5 นาที
 #   (2) POST /api/admin/face   รูปจากกล้อง + หัว X-Pre-Token → ใบหน้าตรงกับใครใน admins.json ก็ได้ "session-token" ที่ฝังชื่อคนนั้นไว้
-# ถ้ายังไม่มีใครลงทะเบียนใบหน้า (admins.json ว่าง) = เข้าด้วยรหัสผ่านอย่างเดียว (ชื่อในบันทึก = env ADMIN_NAME, ค่าเริ่มต้น adminxkhetnxkon_)
-# ทุก endpoint ที่เหลือใช้หัว X-Admin-Token (session-token) และบันทึกลงชีตว่า "ใคร ทำอะไร เมื่อไหร่ จาก IP ไหน"
-ADMINS_STATE = {"list": [], "broken": False}
+# ถ้ายังไม่มีใครลงทะเบียนใบหน้า (ตาราง admin_faces ว่าง) = เข้าด้วยรหัสผ่านอย่างเดียว (ชื่อในบันทึก = env ADMIN_NAME, ค่าเริ่มต้น adminxkhetnxkon_)
+# ทุก endpoint ที่เหลือใช้หัว X-Admin-Token (session-token) และบันทึกลงตาราง admin_logs ว่า "ใคร ทำอะไร เมื่อไหร่ จาก IP ไหน"
+ADMINS_STATE = {"list": [], "broken": False, "loaded": False, "source": "-", "error": ""}   # loaded = อ่านแหล่งใบหน้าแอดมินสำเร็จแล้วอย่างน้อย 1 ครั้ง (ก่อนนั้นปิดล็อกอิน ไม่ปล่อยให้เข้าด้วยรหัสผ่านอย่างเดียวช่วงเริ่มระบบ)
 SESSION_TTL = ADMIN_SESSION_HOURS * 3600
-NO_FACE_NAME = (os.getenv("ADMIN_NAME", "adminxkhetnxkon_").strip() or "admin")[:60]   # ชื่อที่แสดง/บันทึกลงชีต ตอนเข้าด้วยรหัสผ่านอย่างเดียว (ยังไม่ได้ลงทะเบียนใบหน้า)
+NO_FACE_NAME = (os.getenv("ADMIN_NAME", "adminxkhetnxkon_").strip() or "admin")[:60]   # ชื่อที่แสดง/บันทึกลงฐานข้อมูล ตอนเข้าด้วยรหัสผ่านอย่างเดียว (ยังไม่ได้ลงทะเบียนใบหน้า)
 
 
 def sign_tok(d: dict) -> str:
@@ -517,45 +598,71 @@ def make_session(name: str, aid: str, role: str, mode: str) -> str:
     return sign_tok({"k": "ses", "name": name, "aid": aid, "role": role, "m": mode, "e": int(time.time()) + SESSION_TTL, "n": secrets.token_hex(6)})
 
 
-def load_admins():
-    """อ่านใบหน้าแอดมินจาก env ADMIN_FACES (JSON) หรือไฟล์ admins.json — รูปแบบดู admins.example.json / enroll_admin.py"""
-    raw, src = os.getenv("ADMIN_FACES", "").strip(), "env ADMIN_FACES"
-    if not raw and os.path.exists(ADMINS_FILE):
-        src = ADMINS_FILE
+def _parse_admins(data, src):
+    out = []
+    for e in data.get("admins", []):
+        emb = np.asarray(e.get("embeddings") or [], np.float32)
+        if emb.ndim != 2 or emb.shape[1] != 512 or len(emb) == 0:
+            print(f"⚠️ แอดมิน {e.get('name', '?')}: รูปแบบรหัสใบหน้าไม่ถูกต้อง (ต้องเป็นรายการของเวกเตอร์ 512 ค่า) — ข้าม", flush=True); continue
+        n = np.linalg.norm(emb, axis=1, keepdims=True)
+        if (n == 0).any():
+            print(f"⚠️ แอดมิน {e.get('name', '?')}: มีรหัสใบหน้าเป็นศูนย์ทั้งชุด (ยังเป็นค่าตัวอย่าง?) — ข้าม", flush=True); continue
+        out.append({"id": str(e.get("id") or e.get("name")), "name": str(e["name"]), "role": str(e.get("role", "")), "emb": emb / n})
+    if data.get("admins") and not out:
+        raise ValueError("มีรายชื่อแอดมินแต่ไม่มีใครใช้งานได้")
+    return out
+
+
+def load_admins() -> bool:
+    """อ่านใบหน้าแอดมิน: ตาราง admin_faces ใน Supabase ก่อน → ถ้าตารางว่างค่อยใช้ env ADMIN_FACES / ไฟล์ admins.json (ทางสำรอง)
+    คืน True = อ่านแหล่งข้อมูลได้ (จะมีแอดมินกี่คนก็ตาม) · False = อ่านแหล่งไม่ได้/ข้อมูลพัง"""
+    data, src = None, ""
+    if supa.configured():
         try:
-            with open(ADMINS_FILE, encoding="utf-8") as f:
-                raw = f.read()
+            rows = supa.select_all("admin_faces", {"select": "id,name,role,note,added,embeddings", "order": "created_at.asc"})
         except Exception as e:
-            print(f"❌ อ่าน {ADMINS_FILE} ไม่ได้: {e}", flush=True)
-            ADMINS_STATE.update(list=[], broken=True)
-            return
-    if not raw.strip():
-        ADMINS_STATE.update(list=[], broken=False)
-        return
+            # อ่านฐานข้อมูลไม่ได้ = ปิดประตู (ห้ามถอยไปใช้รหัสผ่านอย่างเดียวเงียบ ๆ) — ถ้าเคยโหลดสำเร็จแล้วจะใช้ชุดเดิมต่อ
+            ADMINS_STATE["error"] = str(e)[:200]
+            print(f"❌ อ่านใบหน้าแอดมินจาก Supabase ไม่ได้: {e}" + (" — ใช้ชุดที่โหลดไว้แล้วต่อ" if ADMINS_STATE["loaded"] else " — ล็อกอินแอดมินปิดจนกว่าจะอ่านได้"), flush=True)
+            return False
+        if rows:
+            data, src = {"admins": rows}, "Supabase (admin_faces)"
+    if data is None:
+        raw, src = os.getenv("ADMIN_FACES", "").strip(), "env ADMIN_FACES"
+        if not raw and os.path.exists(ADMINS_FILE):
+            src = ADMINS_FILE
+            try:
+                with open(ADMINS_FILE, encoding="utf-8") as f:
+                    raw = f.read()
+            except Exception as e:
+                print(f"❌ อ่าน {ADMINS_FILE} ไม่ได้: {e}", flush=True)
+                ADMINS_STATE.update(list=[], broken=True, loaded=True, source=src, error=str(e)[:200])
+                return False
+        if not raw.strip():
+            ADMINS_STATE.update(list=[], broken=False, loaded=True, source="-", error="")
+            print("ℹ️ ยังไม่มีใบหน้าแอดมินที่ลงทะเบียน — หน้าแอดมินเข้าด้วยรหัสผ่านอย่างเดียว", flush=True)
+            return True
+        try:
+            data = json.loads(raw)
+        except Exception as e:
+            print(f"❌ ใบหน้าแอดมินใช้ไม่ได้ ({src}): {e} — ล็อกอินแอดมินจะถูกปิดจนกว่าจะแก้", flush=True)
+            ADMINS_STATE.update(list=[], broken=True, loaded=True, source=src, error=str(e)[:200])
+            return False
     try:
-        data = json.loads(raw)
-        out = []
-        for e in data.get("admins", []):
-            emb = np.asarray(e.get("embeddings") or [], np.float32)
-            if emb.ndim != 2 or emb.shape[1] != 512 or len(emb) == 0:
-                print(f"⚠️ แอดมิน {e.get('name', '?')}: รูปแบบรหัสใบหน้าไม่ถูกต้อง (ต้องเป็นรายการของเวกเตอร์ 512 ค่า) — ข้าม", flush=True); continue
-            n = np.linalg.norm(emb, axis=1, keepdims=True)
-            if (n == 0).any():
-                print(f"⚠️ แอดมิน {e.get('name', '?')}: มีรหัสใบหน้าเป็นศูนย์ทั้งชุด (ยังเป็นค่าตัวอย่าง?) — ข้าม", flush=True); continue
-            out.append({"id": str(e.get("id") or e.get("name")), "name": str(e["name"]), "role": str(e.get("role", "")), "emb": emb / n})
-        if data.get("admins") and not out:
-            raise ValueError("มีรายชื่อแอดมินแต่ไม่มีใครใช้งานได้")
-        ADMINS_STATE.update(list=out, broken=False)
-        print(f"✅ ใบหน้าแอดมิน: {len(out)} คน ({src}): {', '.join(a['name'] for a in out) or '-'}", flush=True)
+        out = _parse_admins(data, src)
     except Exception as e:
-        # ไฟล์พัง/อ่านไม่ได้ = ปิดประตู (ห้ามถอยไปใช้รหัสผ่านอย่างเดียวเงียบ ๆ)
+        # ข้อมูลพัง = ปิดประตู (ห้ามถอยไปใช้รหัสผ่านอย่างเดียวเงียบ ๆ)
         print(f"❌ ใบหน้าแอดมินใช้ไม่ได้ ({src}): {e} — ล็อกอินแอดมินจะถูกปิดจนกว่าจะแก้", flush=True)
-        ADMINS_STATE.update(list=[], broken=True)
+        ADMINS_STATE.update(list=[], broken=True, loaded=True, source=src, error=str(e)[:200])
+        return False
+    ADMINS_STATE.update(list=out, broken=False, loaded=True, source=src, error="")
+    print(f"✅ ใบหน้าแอดมิน: {len(out)} คน ({src}): {', '.join(a['name'] for a in out) or '-'}", flush=True)
+    return True
 
 
 def face_required() -> bool:
     mode = ADMIN_REQUIRE_FACE
-    return mode == "1" or (mode != "0" and (bool(ADMINS_STATE["list"]) or ADMINS_STATE["broken"]))
+    return mode == "1" or (mode != "0" and (bool(ADMINS_STATE["list"]) or ADMINS_STATE["broken"] or not ADMINS_STATE["loaded"]))
 
 
 def match_admin(q):
@@ -584,35 +691,11 @@ def admin_auth(request: Request, token: str):
 
 # ── บันทึกการใช้งานแอดมิน (audit log) ──
 AUDIT_BUF = deque(maxlen=300)
-AUDIT_Q = queue.Queue(maxsize=1000)
-AUDIT_STATE = {"sent": 0, "failed": 0, "last_error": "", "worker": False}
-AUDIT_LOCK = threading.Lock()
-
-
-def _audit_worker():
-    while True:
-        row = AUDIT_Q.get()
-        if not DELETE_SHEET_URL:
-            continue
-        err = ""
-        for attempt in (1, 2, 3):
-            try:
-                post_json(DELETE_SHEET_URL, {**row, "key": ADMIN_KEY}, timeout=20)
-                AUDIT_STATE["sent"] += 1
-                err = ""
-                break
-            except Exception as e:
-                err = str(e)
-                time.sleep(2 * attempt)
-        if err:
-            AUDIT_STATE["failed"] += 1
-            AUDIT_STATE["last_error"] = err[:200]
-            print(f"[audit] ส่งเข้าชีตไม่สำเร็จ: {err}", flush=True)
 
 
 def audit(who: str, ip: str, action: str, detail: str = "", ok: bool = True):
-    """เขียนทุกการกระทำของแอดมิน: เก็บในหน่วยความจำ + ไฟล์ data/admin_log.jsonl + ส่งเข้าชีตเบื้องหลัง (ไม่ทำให้หน้าเว็บช้า)"""
-    row = {"type": "admin_log", "time": datetime.now(TZ_TH).strftime("%Y-%m-%d %H:%M:%S"), "admin": who or "-", "ip": ip, "action": action,
+    """เขียนทุกการกระทำของแอดมิน: เก็บในหน่วยความจำ + ไฟล์ data/admin_log.jsonl + ตาราง admin_logs ใน Supabase เบื้องหลัง (ไม่ทำให้หน้าเว็บช้า)"""
+    row = {"time": datetime.now(TZ_TH).strftime("%Y-%m-%d %H:%M:%S"), "admin": who or "-", "ip": str(ip)[:64], "action": action,
            "detail": str(detail)[:400], "result": "สำเร็จ" if ok else "ล้มเหลว"}
     AUDIT_BUF.appendleft(row)
     print(f"[audit] {row['admin']} | {action} | {row['detail']} | {row['result']} | {ip}", flush=True)
@@ -622,29 +705,7 @@ def audit(who: str, ip: str, action: str, detail: str = "", ok: bool = True):
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
     except Exception:
         pass
-    try:
-        AUDIT_Q.put_nowait(row)
-    except queue.Full:
-        AUDIT_STATE["failed"] += 1
-    with AUDIT_LOCK:
-        if not AUDIT_STATE["worker"]:
-            AUDIT_STATE["worker"] = True
-            threading.Thread(target=_audit_worker, daemon=True).start()
-
-
-def notify(text: str):
-    """แจ้งเตือนเข้า Discord/Slack-compatible webhook (ถ้าตั้ง NOTIFY_WEBHOOK_URL) — เบื้องหลัง ไม่รอผล"""
-    if not NOTIFY_WEBHOOK_URL:
-        return
-
-    def run():
-        try:
-            data = json.dumps({"content": text[:1900], "text": text[:3000], "allowed_mentions": {"parse": []}}).encode()
-            urllib.request.urlopen(urllib.request.Request(NOTIFY_WEBHOOK_URL, data=data, method="POST",
-                                                          headers={"Content-Type": "application/json", "User-Agent": "stss-notify"}), timeout=10).read()
-        except Exception as e:
-            print(f"[notify] ส่งแจ้งเตือนไม่สำเร็จ: {e}", flush=True)
-    threading.Thread(target=run, daemon=True).start()
+    AUDIT.put({"created_at": utc_now(), **{k: row[k] for k in ("admin", "ip", "action", "detail", "result")}})
 
 
 # ── ล็อกอิน ──
@@ -665,9 +726,11 @@ def admin_login(request: Request, body: LoginReq):
         audit("-", ip, "ล็อกอินด้วยรหัสผ่าน", "รหัสผ่านไม่ถูกต้อง", False)
         raise HTTPException(403, "รหัสผ่านไม่ถูกต้อง")
     if face_required():
+        if not ADMINS_STATE["loaded"]:
+            raise HTTPException(503, "ระบบกำลังเริ่มทำงาน ยังโหลดใบหน้าแอดมินไม่เสร็จ — รอสักครู่แล้วลองใหม่" + (f" (ล่าสุด: {ADMINS_STATE['error']})" if ADMINS_STATE["error"] else ""))
         if not ADMINS_STATE["list"]:
-            audit("-", ip, "ล็อกอินด้วยรหัสผ่าน", "เปิดการสแกนใบหน้าแต่ไม่มีใบหน้าแอดมินที่ใช้งานได้ (ตรวจ admins.json)", False)
-            raise HTTPException(503, "เปิดการสแกนใบหน้าไว้ แต่ยังไม่มีใบหน้าแอดมินที่ลงทะเบียน/ไฟล์ admins.json ใช้ไม่ได้ — ดู README ข้อ 8")
+            audit("-", ip, "ล็อกอินด้วยรหัสผ่าน", "เปิดการสแกนใบหน้าแต่ไม่มีใบหน้าแอดมินที่ใช้งานได้ (ตรวจตาราง admin_faces)", False)
+            raise HTTPException(503, "เปิดการสแกนใบหน้าไว้ แต่ยังไม่มีใบหน้าแอดมินที่ลงทะเบียน/ข้อมูลใบหน้าใช้ไม่ได้ — ดู README หัวข้อ “ใบหน้าแอดมิน”")
         audit("-", ip, "ล็อกอินด้วยรหัสผ่าน", "ผ่าน — รอสแกนใบหน้า", True)
         return {"step": "face", "pre": sign_tok({"k": "pre", "e": int(time.time()) + 300, "n": secrets.token_hex(6)}), "expires_in": 300}
     audit(NO_FACE_NAME, ip, "เข้าสู่ระบบ", "ด้วยรหัสผ่านอย่างเดียว (ยังไม่ได้เปิดการสแกนใบหน้า)", True)
@@ -716,20 +779,18 @@ def admin_audit(request: Request, body: AuditReq, x_admin_token: str = Header(""
     return {"ok": True}
 
 
-def sheet_call(params: dict):
-    """เรียก Apps Script ฝั่งแอดมิน (GET ตามด้วย ?action=...&key=ADMIN_KEY) — ตัวสคริปต์ต้องตรวจ key เดียวกันนี้"""
-    if not DELETE_SHEET_URL:
-        raise HTTPException(503, "ยังไม่ได้ตั้งค่า DELETE_SHEET_URL / SHEET_LOG_URL")
-    url = DELETE_SHEET_URL + ("&" if "?" in DELETE_SHEET_URL else "?") + urllib.parse.urlencode({**params, "key": ADMIN_KEY})
+def drive_trash(pid: str):
+    """ย้ายไฟล์ใน Google Drive เข้าถังขยะ (กู้คืนได้ 30 วัน) ผ่าน Apps Script ตัวเล็ก (apps_script_drive.gs) — Supabase ลบไฟล์ใน Drive ให้ไม่ได้"""
+    if not (DRIVE_SCRIPT_URL and DRIVE_SCRIPT_KEY):
+        raise HTTPException(503, "ยังไม่ได้ตั้งค่า DRIVE_SCRIPT_URL / DRIVE_SCRIPT_KEY (ลบไฟล์ใน Drive ไม่ได้ ซ่อนจากการค้นหาได้อย่างเดียว)")
+    url = DRIVE_SCRIPT_URL + ("&" if "?" in DRIVE_SCRIPT_URL else "?") + urllib.parse.urlencode({"action": "trash", "id": pid, "key": DRIVE_SCRIPT_KEY})
     try:
-        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "stss-admin"}), timeout=30) as r:
-            raw = r.read(5_000_000).decode("utf-8", "replace")
-        d = json.loads(raw)
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "stss-drive"}), timeout=30) as r:
+            d = json.loads(r.read(200_000).decode("utf-8", "replace"))
     except Exception as e:
         raise HTTPException(502, f"คุยกับ Apps Script ไม่สำเร็จ: {e}")
-    if not isinstance(d, dict) or d.get("ok") is False:
-        raise HTTPException(502, f"Apps Script ตอบกลับว่า: {(d or {}).get('error', 'ผิดพลาด') if isinstance(d, dict) else 'รูปแบบไม่ถูกต้อง'}")
-    return d
+    if not isinstance(d, dict) or d.get("ok") is not True:
+        raise HTTPException(502, f"Apps Script ตอบกลับว่า: {d.get('error', 'ผิดพลาด') if isinstance(d, dict) else 'รูปแบบไม่ถูกต้อง'}")
 
 
 def photo_row(pid: str, **extra):
@@ -741,6 +802,22 @@ def drive_link(pid: str) -> str:
     return f"https://drive.google.com/file/d/{pid}/view"
 
 
+def searches_today() -> int:
+    """จำนวนการค้นหาของวันนี้ (เวลาไทย) นับจากตาราง search_logs — แคช 30 วินาที"""
+    c = TODAY_CACHE
+    if time.time() - c["t"] < 30:
+        return c["n"]
+    n = -1
+    if supa.configured():
+        try:
+            start = datetime.now(TZ_TH).replace(hour=0, minute=0, second=0, microsecond=0).astimezone(timezone.utc).isoformat()
+            n = supa.count("search_logs", {"created_at": "gte." + start})
+        except Exception as e:
+            print(f"[db] นับการค้นหาวันนี้ไม่สำเร็จ: {e}", flush=True)
+    c.update(t=time.time(), n=n)
+    return n
+
+
 @app.get("/api/admin/stats")
 def admin_stats(request: Request, x_admin_token: str = Header("")):
     a = admin_auth(request, x_admin_token)               # เรียกถี่ (รีเฟรชตัวเลข) จึงไม่บันทึก audit
@@ -748,18 +825,22 @@ def admin_stats(request: Request, x_admin_token: str = Header("")):
     return {"me": {"name": a["name"], "role": a["role"], "mode": a["mode"], "expires_at": a["e"]},
             "ready": S["fa"] is not None and len(ix["names"]) > 0, "model": MODEL, "uptime_sec": int(time.time() - STARTED),
             "photos": int(len(ix["names"])), "faces": int(len(ix["emb"])), "searchable": int(np.unique(ix["owner"]).size),
-            "hidden": {"auto": len(GONE_AUTO), "sheet": len(GONE_REMOTE), "manual": len(GONE_MANUAL), "masked_in_index": int(ix["hide"].sum())},
-            "face_login": {"required": face_required(), "admins": len(ADMINS_STATE["list"]), "broken": ADMINS_STATE["broken"]},
-            "audit": {"sent": AUDIT_STATE["sent"], "failed": AUDIT_STATE["failed"], "queued": AUDIT_Q.qsize(), "last_error": AUDIT_STATE["last_error"]},
-            "config": {"token_secret": bool(os.getenv("TOKEN_SECRET")), "emb_url": bool(EMB_URL), "removed_url": bool(REMOVED_URL), "notify": bool(NOTIFY_WEBHOOK_URL),
-                       "delete_sheet_url": bool(DELETE_SHEET_URL), "keepalive": bool(SELF_URL) and os.getenv("KEEPALIVE", "1") != "0", "autohide": AUTOHIDE,
-                       "autohide_paused": autohide_paused()}}
+            "searches_today": searches_today(),
+            "hidden": {"auto": len(GONE_AUTO), "manual": len(GONE_MANUAL), "masked_in_index": int(ix["hide"].sum())},
+            "face_login": {"required": face_required(), "admins": len(ADMINS_STATE["list"]), "broken": ADMINS_STATE["broken"], "source": ADMINS_STATE["source"]},
+            "audit": {"sent": AUDIT.state["sent"], "failed": AUDIT.state["failed"], "queued": AUDIT.q.qsize(), "last_error": AUDIT.state["last_error"]},
+            "searchlog": {"sent": SEARCHLOG.state["sent"], "failed": SEARCHLOG.state["failed"], "queued": SEARCHLOG.q.qsize(), "last_error": SEARCHLOG.state["last_error"]},
+            "db": {"configured": supa.configured(), "hidden_loaded": HIDDEN_STATE["ok"], "hidden_error": HIDDEN_STATE["error"], "emb_source": S["emb_src"]},
+            "config": {"token_secret": bool(os.getenv("TOKEN_SECRET")), "supabase": supa.configured(), "drive_trash": bool(DRIVE_SCRIPT_URL and DRIVE_SCRIPT_KEY),
+                       "keepalive": bool(SELF_URL) and os.getenv("KEEPALIVE", "1") != "0", "autohide": AUTOHIDE, "autohide_paused": autohide_paused(),
+                       "search_log_days": SEARCH_LOG_DAYS}}
 
 
 @app.get("/api/admin/hidden")
 def admin_hidden(request: Request, x_admin_token: str = Header("")):
     a = admin_auth(request, x_admin_token)
-    rows = [photo_row(pid, source=src) for src, s in (("manual", GONE_MANUAL), ("auto", GONE_AUTO), ("sheet", GONE_REMOTE)) for pid in sorted(s)]
+    rows = [photo_row(pid, source=src, **(HIDDEN_META.get(pid, {}) if src == "manual" else {}))
+            for src, s in (("manual", GONE_MANUAL), ("auto", GONE_AUTO)) for pid in sorted(s)]
     audit(a["name"], a["ip"], "ดูรายการรูปที่ถูกซ่อน", f"{len(rows)} รายการ")
     return {"rows": rows[:1000], "total": len(rows), "auto": len(GONE_AUTO), "autohide_paused": autohide_paused()}
 
@@ -771,7 +852,7 @@ class HideReq(BaseModel):
 
 @app.post("/api/admin/hide")
 def admin_hide(request: Request, body: HideReq, x_admin_token: str = Header("")):
-    """รับ id หรือลิงก์ Drive หลายอันได้ (วางทั้งก้อน) — ซ่อนเฉพาะที่มีในฐานข้อมูล"""
+    """รับ id หรือลิงก์ Drive หลายอันได้ (วางทั้งก้อน) — ซ่อนเฉพาะที่มีในฐานข้อมูล แล้วบันทึกลงตาราง hidden_photos"""
     a = admin_auth(request, x_admin_token)
     want = parse_ids(" ".join(body.ids))
     known = sorted(p for p in want if p in S["ix"]["index"])
@@ -783,29 +864,44 @@ def admin_hide(request: Request, body: HideReq, x_admin_token: str = Header(""))
     if body.trash:
         for pid in known:
             try:
-                sheet_call({"action": "trash", "id": pid}); trashed.append(pid)
+                drive_trash(pid); trashed.append(pid)
             except HTTPException as e:
                 failed.append({"id": pid, "error": str(e.detail)})
-    with GONE_LOCK:                                      # ซ่อนเสมอ แม้ลบไฟล์ไม่สำเร็จ — ผู้ดูแลสั่งให้รูปหายแล้ว ไม่ควรโผล่ในผลค้นหาต่อ
+    saved, save_err = True, ""                           # saved = บันทึกลงตาราง hidden_photos จริง (ไม่งั้นรูปจะกลับมาโผล่หลังเซิร์ฟเวอร์รีสตาร์ท)
+    if known:
+        if not supa.configured():
+            saved, save_err = False, "ยังไม่ได้ตั้งค่า SUPABASE_URL / SUPABASE_SERVICE_KEY"
+        else:
+            try:
+                supa.insert("hidden_photos", [{"photo_id": p, "trashed": p in trashed, "by_admin": a["name"]} for p in known], upsert_on="photo_id")
+            except Exception as e:
+                saved, save_err = False, str(e)[:200]
+    with GONE_LOCK:                                      # ซ่อนเสมอ แม้ลบไฟล์/บันทึกฐานข้อมูลไม่สำเร็จ — ผู้ดูแลสั่งให้รูปหายแล้ว ไม่ควรโผล่ในผลค้นหาต่อ
         GONE_MANUAL.update(known)
+        for p in known:
+            HIDDEN_META[p] = {"by": a["name"], "at": datetime.now(TZ_TH).strftime("%Y-%m-%d %H:%M:%S"), "trashed": p in trashed}
         refresh_mask()
     save_gone_file()
     audit(a["name"], a["ip"], what, f"{len(known)} รูป รหัส: {', '.join(known[:4])}{' …' if len(known) > 4 else ''}"
-          + (f" | ลบไฟล์ไม่สำเร็จ {len(failed)}" if failed else "") + (f" | ไม่พบในระบบ {len(want) - len(known)}" if len(want) != len(known) else ""), not failed)
-    return {"hidden": len(known), "unknown": sorted(want - set(known)), "trashed": trashed, "trash_failed": failed}
+          + (f" | ลบไฟล์ไม่สำเร็จ {len(failed)}" if failed else "") + (f" | ไม่พบในระบบ {len(want) - len(known)}" if len(want) != len(known) else "")
+          + (f" | บันทึกลงฐานข้อมูลไม่สำเร็จ: {save_err}" if not saved else ""), not failed and saved)
+    return {"hidden": len(known), "unknown": sorted(want - set(known)), "trashed": trashed, "trash_failed": failed, "saved": saved, "save_error": save_err}
 
 
 @app.get("/api/admin/history")
 def admin_history(request: Request, limit: int = 500, x_admin_token: str = Header("")):
-    """ประวัติการค้นหาจากชีต (บันทึกโดย send_to_sheet) — คืน {headers, rows} ตามหัวตารางจริงในชีต"""
+    """ประวัติการค้นหาจากตาราง search_logs (ใหม่สุดก่อน) — คืน {headers, rows}"""
     a = admin_auth(request, x_admin_token)
     try:
-        d = sheet_call({"action": "history", "limit": max(1, min(limit, 1000))})
-    except HTTPException as e:
-        audit(a["name"], a["ip"], "ดูประวัติการค้นหา", str(e.detail), False)
-        raise
-    audit(a["name"], a["ip"], "ดูประวัติการค้นหา", f"{len(d.get('rows', []))} แถว")
-    return {"headers": d.get("headers", []), "rows": d.get("rows", [])}
+        if not supa.configured():
+            raise HTTPException(503, "ยังไม่ได้ตั้งค่า SUPABASE_URL / SUPABASE_SERVICE_KEY")
+        rows = supa.select("search_logs", {"select": "created_at,ip,threshold,outcome,faces,matches,ms", "order": "created_at.desc", "limit": max(1, min(limit, 1000))})
+    except (HTTPException, supa.SupaError) as e:
+        msg = e.detail if isinstance(e, HTTPException) else str(e)
+        audit(a["name"], a["ip"], "ดูประวัติการค้นหา", str(msg), False)
+        raise HTTPException(502, f"อ่านประวัติการค้นหาไม่สำเร็จ: {msg}")
+    audit(a["name"], a["ip"], "ดูประวัติการค้นหา", f"{len(rows)} แถว")
+    return {"headers": HISTORY_HEADERS, "rows": [[th_time(r["created_at"]), r["ip"], r["threshold"], r["outcome"], r["faces"], r["matches"], r["ms"]] for r in rows]}
 
 
 class IdReq(BaseModel):
@@ -815,18 +911,23 @@ class IdReq(BaseModel):
 @app.post("/api/admin/unhide")
 def admin_unhide(request: Request, body: IdReq, x_admin_token: str = Header("")):
     a = admin_auth(request, x_admin_token)
+    if body.id in GONE_MANUAL and supa.configured():     # ลบจากฐานข้อมูลก่อน — ถ้าลบไม่สำเร็จแล้วคืนเฉพาะในหน่วยความจำ รอบโหลดถัดไปรูปจะกลับมาซ่อนเอง
+        try:
+            supa.delete("hidden_photos", {"photo_id": "eq." + body.id})
+        except Exception as e:
+            audit(a["name"], a["ip"], "คืนรูปให้ค้นเจอ", f"รหัส {body.id} — ลบจากฐานข้อมูลไม่สำเร็จ: {e}", False)
+            raise HTTPException(502, f"ลบออกจากตาราง hidden_photos ไม่สำเร็จ: {e}")
     with GONE_LOCK:
-        GONE_AUTO.discard(body.id); GONE_MANUAL.discard(body.id)
+        GONE_AUTO.discard(body.id); GONE_MANUAL.discard(body.id); HIDDEN_META.pop(body.id, None)
         refresh_mask()
     save_gone_file()
-    still = body.id in GONE_REMOTE
-    audit(a["name"], a["ip"], "คืนรูปให้ค้นเจอ", f"รหัส {body.id} · {drive_link(body.id)}" + (" (ยังถูกซ่อนจากสถานะในชีต)" if still else ""), not still)
-    return {"ok": not still, "message": "รูปนี้ยังถูกซ่อนจากสถานะ \"อนุมัติ\" ในชีต — ต้องเปลี่ยนสถานะในชีตก่อน" if still else "คืนรูปแล้ว"}
+    audit(a["name"], a["ip"], "คืนรูปให้ค้นเจอ", f"รหัส {body.id} · {drive_link(body.id)}")
+    return {"ok": True, "message": "คืนรูปแล้ว"}
 
 
 @app.post("/api/admin/unhide_auto")
 def admin_unhide_auto(request: Request, x_admin_token: str = Header("")):
-    """คืนรูปที่ "ระบบซ่อนให้เอง" ทั้งหมดในครั้งเดียว (ใช้เมื่อผลค้นหาหายเกือบหมดเพราะระบบซ่อนผิด) — ไม่แตะรูปที่แอดมินสั่งซ่อน/รูปที่ชีตอนุมัติลบ"""
+    """คืนรูปที่ "ระบบซ่อนให้เอง" ทั้งหมดในครั้งเดียว (ใช้เมื่อผลค้นหาหายเกือบหมดเพราะระบบซ่อนผิด) — ไม่แตะรูปที่แอดมินสั่งซ่อน"""
     a = admin_auth(request, x_admin_token)
     with GONE_LOCK:
         n = len(GONE_AUTO)
@@ -838,144 +939,40 @@ def admin_unhide_auto(request: Request, x_admin_token: str = Header("")):
     return {"ok": True, "restored": n}
 
 
-@app.get("/api/admin/requests")
-def admin_requests(request: Request, x_admin_token: str = Header("")):
-    a = admin_auth(request, x_admin_token)
-    try:
-        rows = sheet_call({"action": "requests"}).get("rows", [])
-    except HTTPException as e:
-        audit(a["name"], a["ip"], "ดูคำขอลบรูป", str(e.detail), False)
-        raise
-    gone = gone_ids()
-    out = []
-    for r in rows[:300]:
-        m = DRIVE_ID.search(str(r.get("photo_id") or r.get("photo_url") or ""))
-        pid = m.group(0) if m else ""
-        out.append({**{k: r.get(k, "") for k in ("ref", "time", "name", "grade", "student_id", "reason", "face_match", "status")},
-                    **photo_row(pid), "hidden": pid in gone} if pid else {**r, "id": "", "thumb": "", "open": "", "hidden": False, "in_index": False})
-    audit(a["name"], a["ip"], "ดูคำขอลบรูป", f"{len(out)} รายการ")
-    return {"rows": out}
-
-
-class DecideReq(BaseModel):
-    ref: str = Field(pattern=r"^DEL-[0-9]{6}-[0-9A-Fa-f]{4}$")
-    decision: Literal["approve", "reject"]
-
-
-@app.post("/api/admin/decide")
-def admin_decide(request: Request, body: DecideReq, x_admin_token: str = Header("")):
-    """อนุมัติ = เปลี่ยนสถานะในชีต + ให้ Apps Script ย้ายไฟล์ Drive เข้าถังขยะ + ซ่อนจากผลค้นหาทันที / ปฏิเสธ = เปลี่ยนสถานะอย่างเดียว"""
-    a = admin_auth(request, x_admin_token)
-    word = "อนุมัติ&ลบรูป" if body.decision == "approve" else "ปฏิเสธคำขอลบรูป"
-    try:
-        d = sheet_call({"action": "set_status", "ref": body.ref, "decision": body.decision})
-    except HTTPException as e:
-        audit(a["name"], a["ip"], word, f"{body.ref} — {e.detail}", False)
-        raise
-    m = DRIVE_ID.search(str(d.get("photo_id") or ""))
-    pid = m.group(0) if m else ""
-    hidden = False
-    if body.decision == "approve" and pid in S["ix"]["index"]:
-        with GONE_LOCK:
-            GONE_MANUAL.add(pid)
-            refresh_mask()
-        save_gone_file()
-        hidden = True
-    audit(a["name"], a["ip"], word, f"{body.ref} · รหัสรูป {pid} · {drive_link(pid) if pid else '-'} · ไฟล์ Drive: {'ย้ายเข้าถังขยะแล้ว' if d.get('trashed') else 'ไม่ได้ลบ'}",
-          body.decision == "reject" or bool(d.get("trashed")))
-    return {"ok": True, "status": d.get("status"), "trashed": d.get("trashed"), "hidden": hidden, "photo_id": pid, "message": d.get("message", "")}
-
-
 @app.post("/api/admin/reload")
 def admin_reload(request: Request, x_admin_token: str = Header("")):
-    """เพิ่มรูปเข้าฐานข้อมูลแล้วไม่ต้อง redeploy: อัปไฟล์ embeddings.npz ใหม่ไปที่ EMB_URL แล้วเรียกอันนี้ (หรือรอรีสตาร์ท)"""
+    """โหลดใหม่จาก Supabase: ไฟล์ฐานข้อมูลใบหน้า (อัปขึ้น Storage แล้วกดอันนี้ ไม่ต้อง redeploy) + รายการรูปที่ซ่อน + ใบหน้าแอดมิน"""
     a = admin_auth(request, x_admin_token)
     try:
         ok = load_index(force_download=True)
     except Exception as e:
         audit(a["name"], a["ip"], "โหลดฐานข้อมูลใบหน้าใหม่", f"ล้มเหลว: {e}", False)
         raise HTTPException(502, f"โหลดฐานข้อมูลใหม่ไม่สำเร็จ (ยังใช้ชุดเดิมอยู่): {e}")
-    fetch_removed()
+    load_hidden()
     load_admins()
     ix = S["ix"]
     audit(a["name"], a["ip"], "โหลดฐานข้อมูลใบหน้าใหม่", f"{len(ix['names'])} รูป / {len(ix['emb'])} ใบหน้า / แอดมินที่ลงทะเบียน {len(ADMINS_STATE['list'])} คน")
     return {"success": ok, "photos": int(len(ix["names"])), "faces": int(len(ix["emb"])), "hidden": int(ix["hide"].sum())}
 
 
+AUDIT_HEADERS = ["เวลา", "ผู้ดูแล", "IP", "การกระทำ", "รายละเอียด", "ผล"]
+
+
 @app.get("/api/admin/auditlog")
 def admin_auditlog(request: Request, x_admin_token: str = Header("")):
-    """บันทึกการใช้งานแอดมินจากชีต (แท็บ AdminLog) — ถ้าชีตอ่านไม่ได้ จะแสดงที่เก็บในหน่วยความจำของเซิร์ฟเวอร์แทน"""
+    """บันทึกการใช้งานแอดมินจากตาราง admin_logs — ถ้าอ่านฐานข้อมูลไม่ได้ จะแสดงที่เก็บในหน่วยความจำของเซิร์ฟเวอร์แทน"""
     a = admin_auth(request, x_admin_token)
     audit(a["name"], a["ip"], "ดูบันทึกการใช้งานแอดมิน")
     try:
-        d = sheet_call({"action": "adminlog"})
-        return {"headers": d.get("headers", []), "rows": d.get("rows", []), "source": "sheet"}
-    except HTTPException as e:
-        return {"headers": ["เวลา", "ผู้ดูแล", "IP", "การกระทำ", "รายละเอียด", "ผล"],
-                "rows": [[r["time"], r["admin"], r["ip"], r["action"], r["detail"], r["result"]] for r in AUDIT_BUF], "source": "memory", "note": str(e.detail)}
+        if not supa.configured():
+            raise HTTPException(503, "ยังไม่ได้ตั้งค่า SUPABASE_URL / SUPABASE_SERVICE_KEY")
+        rows = supa.select("admin_logs", {"select": "created_at,admin,ip,action,detail,result", "order": "created_at.desc", "limit": 500})
+        return {"headers": AUDIT_HEADERS, "rows": [[th_time(r["created_at"]), r["admin"], r["ip"], r["action"], r["detail"], r["result"]] for r in rows], "source": "db"}
+    except (HTTPException, supa.SupaError) as e:
+        note = e.detail if isinstance(e, HTTPException) else str(e)
+        return {"headers": AUDIT_HEADERS,
+                "rows": [[r["time"], r["admin"], r["ip"], r["action"], r["detail"], r["result"]] for r in AUDIT_BUF], "source": "memory", "note": str(note)}
 
-
-@app.post("/api/delete/verify")
-def delete_verify(request: Request, file: UploadFile = File(...), photo_id: str = Form(...)):
-    ip = client_ip(request)
-    limit(dhits, ip, DELETE_RATE, 600, "ตรวจใบหน้าถี่เกินไป รอสักครู่แล้วลองใหม่")
-    need_ready()
-    ix = S["ix"]
-    i = ix["index"].get(photo_id)
-    if i is None or ix["hide"][i]:
-        raise HTTPException(404, "ไม่พบรูปนี้ในระบบ")
-    faces = detect(read_image(file))
-    if not faces:
-        return {"success": False, "message": "ไม่พบใบหน้าในรูปที่สแกน ลองอยู่ในที่สว่าง มองกล้องตรง ๆ"}
-    me = max(faces, key=lambda f: (f.bbox[2] - f.bbox[0]) * (f.bbox[3] - f.bbox[1]))
-    rows = np.where(ix["owner"] == i)[0]
-    sim = float(score(ix, me.normed_embedding.astype(np.float32), rows).max()) if len(rows) else -1.0
-    ok = sim >= DELETE_MIN_SIM
-    print(f"[delete-verify] ip={ip} photo={photo_id} ok={ok}", flush=True)
-    if not ok:
-        return {"success": False, "message": "ใบหน้าที่สแกนไม่ตรงกับบุคคลในรูปนี้ ระบบรับคำขอเฉพาะผู้ที่ปรากฏอยู่ในรูปเท่านั้น"}
-    return {"success": True, "token": make_token(photo_id, sim), "expires_in": TOKEN_TTL}
-
-
-class DeleteReq(BaseModel):
-    token: str
-    name: str = Field(min_length=2, max_length=100)
-    grade: str = Field(min_length=1, max_length=30)
-    student_id: str = Field(min_length=3, max_length=20, pattern=r"^[0-9A-Za-z\-/]+$")
-    reason: str = Field(min_length=10, max_length=600)
-
-
-@app.post("/api/delete/request")
-def delete_request(request: Request, body: DeleteReq):
-    ip = client_ip(request)
-    limit(dhits, ip, DELETE_RATE, 600, "ส่งคำขอถี่เกินไป รอสักครู่แล้วลองใหม่")
-    if not DELETE_SHEET_URL:
-        raise HTTPException(503, "ระบบรับคำขอลบรูปยังไม่เปิดใช้งาน กรุณาติดต่อผู้ดูแลระบบ")
-    tok = read_token(body.token)
-    if not tok or tok["n"] in used_tokens:
-        raise HTTPException(400, "การยืนยันใบหน้าหมดอายุหรือถูกใช้ไปแล้ว กรุณาสแกนใบหน้าใหม่")
-    pid = tok["p"]
-    now = datetime.now(TZ_TH)
-    ref = f"DEL-{now:%y%m%d}-{secrets.token_hex(2).upper()}"
-    row = {"type": "delete_request", "ref": ref, "time": now.strftime("%Y-%m-%d %H:%M:%S"), "photo_id": pid,
-           "photo_url": f"https://drive.google.com/file/d/{pid}/view", "name": clean(body.name, 100), "grade": clean(body.grade, 30),
-           "student_id": clean(body.student_id, 20), "reason": clean(body.reason, 600), "face_match": round(tok["s"] * 100, 1),
-           "ip": ip, "status": "รอพิจารณา"}
-    for attempt in (1, 2):
-        try:
-            post_json(DELETE_SHEET_URL, row, timeout=15)
-            break
-        except Exception as e:
-            print(f"[delete-request] ส่งเข้าชีตไม่สำเร็จ (ครั้งที่ {attempt}): {e}", flush=True)
-            if attempt == 2:
-                raise HTTPException(502, "ส่งคำขอไม่สำเร็จ กรุณาลองใหม่อีกครั้ง")
-            time.sleep(1.5)
-    used_tokens[tok["n"]] = tok["e"]
-    print(f"[delete-request] ref={ref} photo={pid} ip={ip}", flush=True)
-    nm = re.sub(r"[<>@`]", "", row["name"])
-    notify(f"🗑️ คำขอลบรูปใหม่ {ref}\nผู้ขอ: {nm} ({re.sub(r'[<>@`]', '', row['grade'])}) · ใบหน้าตรง {row['face_match']}%\n"
-           f"รหัสรูป: {pid}\nลิงก์ Drive: {row['photo_url']}\nไปอนุมัติ/ปฏิเสธได้ที่หน้าแอดมิน")
-    return {"success": True, "ref": ref}
 
 
 for d in ("photos", "thumbs"):
