@@ -246,6 +246,64 @@ main{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 .cg{position:fixed;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .35s;will-change:transform;z-index:-1;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;background:radial-gradient(circle,rgba(var(--ac-rgb),calc(.22*var(--gl))) 0,rgba(var(--ac2-rgb),calc(.10*var(--gl))) 38%,transparent 68%)}
 .cg-on .cg{opacity:1}
 @media(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){.cg{display:none}}
+
+/* ── สถิติการใช้งาน (กราฟ) + ประกาศ ── สีชุดกราฟผ่านตัวตรวจ validate_palette ทั้งพื้นมืด/สว่าง/ชมพู */
+:root,[data-theme=dark],[data-theme=pink]{--s1:#338ced;--s2:#e76624;--s3:#00a888}
+[data-theme=light]{--s1:#257de0;--s2:#f47230;--s3:#00b894}
+.rng{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:var(--sunk);border:1px solid var(--fill-bd)}
+.rng button{background:none;border:0;color:var(--mu);font:500 .88rem Kanit,sans-serif;padding:6px 13px;border-radius:9px;cursor:pointer}
+.rng button:hover{color:var(--ac)}
+.rng button[aria-checked=true]{background:rgba(var(--ac-rgb),.14);color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
+.rng button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+#anaBox{transition:opacity .2s}#anaBox.busy{opacity:.55}
+.ana-g{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:14px}
+@media(min-width:900px){.ana-g.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cc{padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--fill-bd);min-width:0}
+.cc h3{margin:0;font-size:1rem;font-weight:500}
+.cc .sub{margin:2px 0 10px;color:var(--mu);font-size:.8rem}
+.cw{position:relative}
+.cv{display:block;width:100%;overflow:visible}
+.cv text{font:400 11px Kanit,sans-serif;fill:var(--mu)}
+.cv .gl{stroke:var(--fill-bd);stroke-width:1;opacity:.7}
+.cv .hit{fill:transparent;cursor:crosshair}
+.cv .hit:hover,.cv .hit:focus{fill:rgba(var(--ac-rgb),.09);outline:0}
+.lg{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 8px;font-size:.82rem}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.tip{position:absolute;z-index:5;pointer-events:none;top:6px;left:0;min-width:150px;max-width:240px;padding:8px 10px;border-radius:10px;background:var(--pn-solid);border:1px solid var(--fill-bd);box-shadow:var(--shadow);font-size:.8rem;opacity:0;transition:opacity .12s}
+.tip.on{opacity:1}
+.tip b{display:block;font-weight:600;margin-bottom:3px}
+.tip div{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.tip div span{color:var(--mu);display:flex;align-items:center;gap:6px}
+.tip i{width:12px;height:3px;border-radius:2px;display:inline-block}
+.tip strong{font-weight:600;color:var(--tx);font-variant-numeric:tabular-nums}
+.stat .dl.up{color:var(--ok)}.stat .dl.dn{color:var(--amber)}
+.hb{display:grid;grid-template-columns:78px minmax(0,1fr) 54px;gap:10px;align-items:center;margin:8px 0;font-size:.86rem}
+.hb span{color:var(--mu)}.hb b{font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
+.hbt{height:14px}.hbt i{display:block;height:100%;min-width:2px;border-radius:0 4px 4px 0;background:var(--s1)}
+.sgb{display:flex;height:8px;gap:2px;margin:6px 0 4px}.sgb span{display:block;min-width:0;border-radius:99px}
+.oc{display:grid;gap:10px;margin-top:12px}
+.oc>div{display:grid;grid-template-columns:12px 1fr auto;gap:2px 10px;align-items:center;font-size:.9rem}
+.oc i{width:12px;height:12px;border-radius:3px}
+.oc em{font-style:normal;font-variant-numeric:tabular-nums}
+.oc small{grid-column:2/4;color:var(--mu);font-size:.76rem;line-height:1.35}
+.annf{display:grid;gap:12px;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--fill-bd);margin-bottom:16px}
+.annf label{display:grid;gap:4px;font-size:.88rem;color:var(--mu)}
+.annf textarea.inp{min-height:92px;font-family:Kanit,sans-serif;font-size:16px}
+.annrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.annrow{grid-template-columns:1fr}}
+.annf .chk{display:flex;align-items:center;gap:8px;color:var(--tx);cursor:pointer;font-size:.92rem}
+.annf .chk input{width:18px;height:18px;accent-color:var(--ac)}
+.annf .cnt{justify-self:end;font-size:.74rem;color:var(--mu)}
+.annf h3{margin:0;font-size:1rem;font-weight:500}
+.alist{display:grid;gap:10px}
+.ali{display:grid;gap:6px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--fill-bd)}
+.ali.off{opacity:.7;border-style:dashed}
+.ali .t{font-weight:500;overflow-wrap:anywhere}
+.ali .m{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:.78rem;color:var(--mu)}
+.ali .b{color:var(--mu);font-size:.85rem;white-space:pre-line;overflow-wrap:anywhere;max-height:4.8em;overflow:hidden}
+.ali .acts{display:flex;flex-wrap:wrap;gap:6px}
+.ali .acts .btn{padding:6px 12px;font-size:.82rem}
+.tag.off{color:var(--amber);border-color:rgba(var(--amber-rgb),.6)}
 </style>
 </head>
 <body>
@@ -313,6 +371,8 @@ main{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
       <p class="mu sm" style="margin:10px 0 0" id="sysLine"></p>
       <details class="guide"><summary>วิธีใช้หน้านี้ (อ่านแป๊บเดียว)</summary>
         <ol>
+          <li><b>สถิติการใช้งาน</b> — กราฟการค้นหา/ผู้ใช้ต่อวัน ช่วงเวลาที่คนใช้มาก และสัดส่วนที่ค้นเจอ เลือกช่วง 7–90 วันได้ ชี้หรือแตะแท่งเพื่อดูตัวเลข</li>
+          <li><b>ประกาศหน้าเว็บ</b> — พิมพ์ข่าว/กิจกรรมที่เพิ่มรูปแล้ว กดเผยแพร่ แล้วจะขึ้นการ์ด “อัปเดตล่าสุด” บนเว็บหลัก (แก้ ปักหมุด ซ่อน ลบ ได้)</li>
           <li><b>ประวัติการค้นหา</b> — ใครค้นหาตอนไหน ผลเป็นอย่างไร (ดึงจากฐานข้อมูล) ดาวน์โหลดเป็น CSV ได้ · ประวัติที่เก่ากว่ากำหนดจะถูกลบเองอัตโนมัติ</li>
           <li><b>รูปที่ถูกซ่อน</b> — รูปที่ไม่โผล่ในการค้นหาแล้ว กด “คืนรูป” ถ้าซ่อนผิด</li>
           <li><b>ซ่อน/ลบด้วย ID</b> — มีคนติดต่อขอให้นำรูปออก? วางลิงก์หรือรหัสรูปจาก Drive เพื่อซ่อน (หรือลบไฟล์ใน Drive ด้วย ถ้าตั้งค่า Apps Script ไว้)</li>
@@ -322,12 +382,40 @@ main{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
     </section>
 
     <nav class="tabs" role="tablist" id="tabs">
-      <button role="tab" data-tab="his" aria-selected="true">ประวัติการค้นหา</button>
+      <button role="tab" data-tab="ana" aria-selected="true">สถิติการใช้งาน</button>
+      <button role="tab" data-tab="ann" aria-selected="false">ประกาศหน้าเว็บ</button>
+      <button role="tab" data-tab="his" aria-selected="false">ประวัติการค้นหา</button>
       <button role="tab" data-tab="hid" aria-selected="false">รูปที่ถูกซ่อน</button>
       <button role="tab" data-tab="mng" aria-selected="false">ซ่อน/ลบรูปด้วย ID</button>
       <button role="tab" data-tab="aud" aria-selected="false">บันทึกแอดมิน</button>
       <button role="tab" data-tab="cfg" aria-selected="false">ตั้งค่าระบบ</button>
     </nav>
+
+    <section class="panel" id="p-ana" hidden>
+      <div class="bar"><div><h2>สถิติการใช้งาน</h2><p class="mu sm" style="margin:0" id="anaSub"></p></div>
+        <div class="rng" id="anaRange" role="radiogroup" aria-label="ช่วงเวลา">
+          <button type="button" role="radio" data-d="7" aria-checked="false">7 วัน</button><button type="button" role="radio" data-d="14" aria-checked="false">14 วัน</button><button type="button" role="radio" data-d="30" aria-checked="true">30 วัน</button><button type="button" role="radio" data-d="90" aria-checked="false">90 วัน</button>
+        </div></div>
+      <div id="anaBox"></div>
+    </section>
+
+    <section class="panel" id="p-ann" hidden>
+      <div class="bar"><div><h2>ประกาศหน้าเว็บ <span class="mu sm">(การ์ด “อัปเดตล่าสุด” บนเว็บหลัก)</span></h2><p class="mu sm" style="margin:0" id="annSub"></p></div></div>
+      <form class="annf" id="annForm" autocomplete="off" novalidate>
+        <h3 id="annHead">เพิ่มประกาศใหม่</h3>
+        <label>หัวข้อ <input class="inp" id="annT" maxlength="120" placeholder="เช่น กิจกรรมกีฬาสี 67 เพิ่มรูปแล้ว"></label>
+        <label>รายละเอียด (ไม่บังคับ — ผู้ใช้กดที่หัวข้อเพื่ออ่าน)<textarea class="inp" id="annB" maxlength="800" placeholder="เช่น เพิ่มรูปใหม่ 120 รูป ลองค้นหาอีกครั้งได้เลย"></textarea></label>
+        <span class="cnt" id="annCnt">0 / 800</span>
+        <div class="annrow">
+          <label>ประเภท<select class="inp" id="annK"><option value="photos">เพิ่มรูปแล้ว</option><option value="news">ข่าวสาร</option><option value="update">ปรับปรุงระบบ</option><option value="notice">แจ้งให้ทราบ</option></select></label>
+          <label>วันที่ของกิจกรรม (ไม่ใส่ = วันนี้)<input class="inp" id="annD" type="date"></label>
+        </div>
+        <label class="chk"><input type="checkbox" id="annP"> ปักหมุดไว้บนสุด</label>
+        <label class="chk"><input type="checkbox" id="annV" checked> แสดงบนหน้าเว็บทันที (ไม่ติ๊ก = เก็บเป็นร่างไว้ก่อน)</label>
+        <div class="row"><button class="btn pri" id="annSave" type="submit">เผยแพร่ประกาศ</button><button class="btn" id="annCancel" type="button" hidden>ยกเลิกการแก้ไข</button></div>
+      </form>
+      <div id="annBox"></div>
+    </section>
 
     <section class="panel" id="p-his" hidden>
       <div class="bar"><div><h2>ประวัติการค้นหา</h2><p class="mu sm" style="margin:0" id="hisSub"></p></div>
@@ -490,7 +578,7 @@ function toLogin() {
   stopCam(); TOK = ""; ME = null; PRE = "";
   try { sessionStorage.removeItem("stss_admin_tok"); sessionStorage.removeItem("stss_admin_me"); } catch {}
   $("#app").hidden = true; $("#login").hidden = false; $("#pwStep").hidden = false; $("#faceStep").hidden = true;
-  ["refBtn", "outBtn", "meChip"].forEach(i => $("#" + i).hidden = true); loaded = {}; ST = null; H = { headers: [], rows: [] };
+  ["refBtn", "outBtn", "meChip"].forEach(i => $("#" + i).hidden = true); loaded = {}; ST = null; H = { headers: [], rows: [] }; AN = null; ANN = [];
   closeWelcome();
 }
 function toApp(stats) {
@@ -647,16 +735,17 @@ $("#reloadBtn").onclick = e => act(e.currentTarget, async () => { const r = awai
 $("#refBtn").onclick = e => act(e.currentTarget, async () => { await refreshStats(); await loadTab(curTab); }, { busy: "กำลังรีเฟรช…", fail: "รีเฟรชไม่สำเร็จ", ok: "อัปเดตข้อมูลล่าสุดแล้ว" });
 
 /* ───────── แท็บ ───────── */
-let curTab = "his", loaded = {};
-const LOADERS = { his: () => loadHis(), hid: () => loadHid(), mng: async () => {}, aud: () => loadAud(), cfg: async () => {} }, TABP = {};
+let curTab = "ana", loaded = {};
+const LOADERS = { ana: () => loadAna(), ann: () => loadAnn(), his: () => loadHis(), hid: () => loadHid(), mng: async () => {}, aud: () => loadAud(), cfg: async () => {} }, TABP = {};
 function setTab(t) {
   curTab = t;
   document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
   Object.keys(LOADERS).forEach(x => $("#p-" + x).hidden = x !== t);
+  if (t === "ana" && AN) renderAna();                     // กราฟวัดความกว้างจากกล่อง — ตอนแท็บซ่อนวัดไม่ได้ จึงวาดใหม่ทุกครั้งที่เปิดกลับมา
   if (!loaded[t]) TABP[t] = loadTab(t).catch(() => {});
 }
 async function loadTab(t) {
-  const box = { his: "#hisBox", hid: "#hidBox", aud: "#audBox" }[t];
+  const box = { ana: "#anaBox", ann: "#annBox", his: "#hisBox", hid: "#hidBox", aud: "#audBox" }[t];
   if (box) $(box).innerHTML = '<div class="loading"><span class="spin"></span>กำลังดึงข้อมูล…</div>';
   try { await LOADERS[t](); loaded[t] = true; }
   catch (e) {
@@ -706,6 +795,191 @@ $("#csvBtn").onclick = e => act(e.currentTarget, async () => {
   save(csv, `stss-search-history-${new Date().toISOString().slice(0, 10)}.csv`, "text/csv;charset=utf-8"); api("/api/admin/audit", { method: "POST", body: { action: "export_csv" } }).catch(() => {}); return H.rows.length;
 }, { busy: "กำลังสร้างไฟล์…", fail: "ดาวน์โหลดไม่สำเร็จ", ok: n => ["ดาวน์โหลด CSV แล้ว", `${fmt(n)} รายการ`] });
 function save(text, name, type) { const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([text], { type })), download: name }); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+
+/* ───────── สถิติการใช้งาน (กราฟ SVG เขียนเอง: สีตามธีม · ชี้/แตะดูตัวเลข · มีตารางให้ดูแทนกราฟ) ───────── */
+let AN = null, anDays = 30, anSeq = 0;
+const TH_MON = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+const TH_WD = ["จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์", "อาทิตย์"];
+const dShort = d => `${+d.slice(8, 10)} ${TH_MON[+d.slice(5, 7) - 1]}`;
+const dLong = d => `${dShort(d)} ${+d.slice(0, 4) + 543}`;
+const badN = x => x.no_face + x.other;
+const ytxt = v => v >= 10000 ? (v / 1000) + "K" : fmt(v);
+const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+const f1 = n => Math.round(n * 10) / 10;
+const pad2 = n => String(n).padStart(2, "0");
+const SER = [{ k: "found", n: "พบรูปที่ตรง", c: "var(--s1)", get: x => x.found }, { k: "no_match", n: "ไม่เจอรูปที่ตรง", c: "var(--s2)", get: x => x.no_match }, { k: "bad", n: "ไม่พบใบหน้า / รูปใช้ไม่ได้", c: "var(--s3)", get: badN }];
+function niceAxis(v) {                                  // แกน Y ลงตัว ไม่เกิน 5 ช่วง และขั้นต่ำ 1 (นับเป็นจำนวนเต็ม)
+  v = Math.max(1, v); const p = 10 ** Math.floor(Math.log10(v / 5));
+  for (const m of [1, 2, 5, 10]) { const st = Math.max(1, m * p); if (Math.ceil(v / st) <= 5) return { step: st, max: Math.ceil(v / st) * st }; }
+}
+function chartFrame(host, n) {
+  const W = Math.max(280, host.clientWidth || 600), H = 190, M = { l: 42, r: 10, t: 18, b: 24 };
+  return { W, H, M, ph: H - M.t - M.b, slot: (W - M.l - M.r) / n };
+}
+function gridSvg(F, ax) {
+  let g = "";
+  for (let v = 0; v <= ax.max; v += ax.step) { const y = f1(F.M.t + F.ph - v / ax.max * F.ph); g += `<line class="gl" x1="${F.M.l}" x2="${F.W - F.M.r}" y1="${y}" y2="${y}"/><text x="${F.M.l - 6}" y="${y + 4}" text-anchor="end">${ytxt(v)}</text>`; }
+  return g;
+}
+function hitsSvg(F, n, labels) {                          // พื้นที่ชี้ใหญ่กว่าแท่ง = ทั้งช่องของวันนั้น
+  let s = ""; for (let i = 0; i < n; i++) s += `<rect class="hit" data-i="${i}" x="${f1(F.M.l + F.slot * i)}" y="${F.M.t}" width="${f1(F.slot)}" height="${F.ph}"${n <= 31 ? ` tabindex="0" role="img" aria-label="${esc(labels[i])}"` : ""}/>`;
+  return s;
+}
+function wireTip(host, F, info, onHover) {               // ข้อความในกล่องเล็กสร้างด้วย textContent เสมอ
+  const svg = host.querySelector("svg"), tip = host.querySelector(".tip"), el = (t, x) => Object.assign(document.createElement(t), { textContent: x || "" });
+  const show = i => {
+    const { title, rows } = info(i); tip.textContent = ""; tip.append(el("b", title));
+    rows.forEach(r => { const d = document.createElement("div"), a = document.createElement("span"), k = document.createElement("i"); k.style.background = r.c; a.append(k, r.n); d.append(a, el("strong", r.v)); tip.append(d); });
+    tip.style.left = "0px"; const cx = F.M.l + F.slot * (i + .5), w = tip.offsetWidth;
+    tip.style.left = (cx + 12 + w > host.clientWidth ? Math.max(0, cx - 12 - w) : cx + 12) + "px"; tip.classList.add("on"); if (onHover) onHover(i);
+  };
+  const hide = () => { tip.classList.remove("on"); if (onHover) onHover(-1); };
+  const pick = e => { const h = e.target.closest && e.target.closest(".hit"); h ? show(+h.dataset.i) : hide(); };
+  svg.onpointermove = svg.onpointerdown = pick; svg.onpointerleave = hide; svg.addEventListener("focusin", pick); svg.addEventListener("focusout", hide);   // focusin/out ไม่มีเป็น onXxx ต้องใช้ addEventListener
+}
+function drawCols(host, o) {                              // แท่งซ้อน (หรือแท่งเดียว): ปลายบนมน 4px ฐานเหลี่ยม เว้น 2px ระหว่างชั้น
+  const n = o.items.length, F = chartFrame(host, n), tot = o.items.map(it => o.series.reduce((s, x) => s + x.get(it), 0)), ax = niceAxis(Math.max(...tot));
+  const Y = v => F.M.t + F.ph - v / ax.max * F.ph, bw = Math.min(24, Math.max(2, F.slot * .68)); let bars = "";
+  o.items.forEach((it, i) => {
+    const x = F.M.l + F.slot * i + (F.slot - bw) / 2, segs = o.series.map(s => ({ s, v: s.get(it) })).filter(z => z.v > 0); let cum = 0;
+    segs.forEach((z, j) => {
+      const y1 = Y(cum + z.v), y0 = Y(cum) - (j ? 2 : 0), h = y0 - y1; cum += z.v; if (h <= 0) return;
+      if (j === segs.length - 1) { const r = Math.min(4, bw / 2, h); bars += `<path d="M${f1(x)} ${f1(y0)}V${f1(y1 + r)}Q${f1(x)} ${f1(y1)} ${f1(x + r)} ${f1(y1)}H${f1(x + bw - r)}Q${f1(x + bw)} ${f1(y1)} ${f1(x + bw)} ${f1(y1 + r)}V${f1(y0)}Z" fill="${z.s.c}"/>`; }
+      else bars += `<rect x="${f1(x)}" y="${f1(y1)}" width="${f1(bw)}" height="${f1(h)}" fill="${z.s.c}"/>`;
+    });
+  });
+  let extra = ""; const mi = tot.indexOf(Math.max(...tot));
+  if (o.peak && tot[mi] > 0) extra = `<text x="${f1(F.M.l + F.slot * (mi + .5))}" y="${f1(Y(tot[mi]) - 6)}" text-anchor="middle" style="fill:var(--tx);font-weight:500">${fmt(tot[mi])}</text>`;
+  let xl = ""; o.items.forEach((it, i) => { if (o.xShow(i, n, F)) xl += `<text x="${f1(F.M.l + F.slot * (i + .5))}" y="${F.H - 6}" text-anchor="middle">${o.xl(it, i)}</text>`; });
+  const lab = o.items.map((_, i) => { const t = o.info(i); return t.title + ": " + t.rows.map(r => r.n + " " + r.v).join(", "); });
+  host.innerHTML = `<svg class="cv" viewBox="0 0 ${F.W} ${F.H}" width="${F.W}" height="${F.H}" role="group" aria-label="${esc(o.aria)}">${gridSvg(F, ax)}${bars}${extra}${xl}${hitsSvg(F, n, lab)}</svg><div class="tip" aria-hidden="true"></div>`;
+  wireTip(host, F, o.info);
+}
+function drawLine(host, o) {                              // เส้น 2px + พื้นจาง 10% + จุดปลาย (วงขอบสีพื้น) + เส้นตามเมาส์
+  const n = o.items.length, F = chartFrame(host, n), vals = o.items.map(o.get), ax = niceAxis(Math.max(...vals));
+  const X = i => F.M.l + F.slot * (i + .5), Y = v => F.M.t + F.ph - v / ax.max * F.ph, line = "M" + vals.map((v, i) => `${f1(X(i))} ${f1(Y(v))}`).join("L");
+  let xl = ""; o.items.forEach((it, i) => { if (o.xShow(i, n, F)) xl += `<text x="${f1(X(i))}" y="${F.H - 6}" text-anchor="middle">${o.xl(it, i)}</text>`; });
+  const lab = o.items.map((_, i) => { const t = o.info(i); return t.title + ": " + t.rows.map(r => r.n + " " + r.v).join(", "); }), last = vals[n - 1];
+  host.innerHTML = `<svg class="cv" viewBox="0 0 ${F.W} ${F.H}" width="${F.W}" height="${F.H}" role="group" aria-label="${esc(o.aria)}">${gridSvg(F, ax)}
+    <path d="${line}L${f1(X(n - 1))} ${f1(Y(0))}L${f1(X(0))} ${f1(Y(0))}Z" fill="var(--s1)" opacity=".1"/>
+    <path d="${line}" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${f1(X(n - 1))}" cy="${f1(Y(last))}" r="4" fill="var(--s1)" stroke="var(--card)" stroke-width="2"/>
+    <text x="${f1(X(n - 1))}" y="${f1(Y(last) - 10)}" text-anchor="end" style="fill:var(--tx);font-weight:500">${fmt(last)}</text>
+    ${xl}<line class="ch" y1="${F.M.t}" y2="${F.M.t + F.ph}" stroke="var(--mu)" stroke-width="1" style="display:none"/><circle class="cd" r="4" fill="var(--s1)" stroke="var(--card)" stroke-width="2" style="display:none"/>${hitsSvg(F, n, lab)}</svg><div class="tip" aria-hidden="true"></div>`;
+  const ch = host.querySelector(".ch"), cd = host.querySelector(".cd");
+  wireTip(host, F, o.info, i => { const on = i >= 0; ch.style.display = cd.style.display = on ? "" : "none"; if (on) { ch.setAttribute("x1", f1(X(i))); ch.setAttribute("x2", f1(X(i))); cd.setAttribute("cx", f1(X(i))); cd.setAttribute("cy", f1(Y(vals[i]))); } });
+}
+function renderAna() {
+  const A = AN, box = $("#anaBox"); if (!A) return;
+  const T = A.totals, P = A.prev, days = A.days, D = A.daily;
+  $("#anaSub").textContent = `${dLong(A.from)} – ${dLong(A.to)} · นับตามเวลาไทย`;
+  const note = `<p class="mu sm" style="margin:14px 0 0">“ผู้ใช้” นับจาก IP ที่ไม่ซ้ำกัน — นักเรียนที่ใช้ Wi-Fi โรงเรียนเดียวกันอาจถูกนับเป็นคนเดียว · เว็บบันทึกเฉพาะการกดค้นหา (ไม่ได้นับคนที่แค่เปิดหน้าเว็บ) · เก็บประวัติ ${A.retention_days ? A.retention_days + " วัน เก่ากว่านั้นถูกลบอัตโนมัติ" : "ตลอด"} · อัปเดต ${esc(A.generated)}</p>`
+    + (A.truncated ? `<div class="warnbar" style="margin-top:10px">⚠ ข้อมูลมากเกินไป ระบบอ่านเฉพาะ ${fmt(A.rows)} รายการล่าสุด ตัวเลขช่วงต้นอาจขาด — ลองเลือกช่วงที่สั้นลง</div>` : "");
+  if (!T.searches) { box.innerHTML = `<div class="empty">ยังไม่มีการค้นหาในช่วง ${days} วันที่ผ่านมา${A.oldest ? `<br><span class="sm">ข้อมูลเก่าสุดที่มี: ${dLong(A.oldest)}</span>` : ""}</div>` + note; return; }
+  const dl = (cur, prev) => { if (!P.available) return ""; if (!prev) return `ช่วง ${days} วันก่อนหน้ายังไม่มีข้อมูลให้เทียบ`; const c = Math.round((cur - prev) / prev * 100);
+    return c === 0 ? `เท่ากับช่วง ${days} วันก่อนหน้า` : `<span class="dl ${c > 0 ? "up" : "dn"}">${c > 0 ? "▲" : "▼"} ${Math.abs(c)}%</span> จากช่วง ${days} วันก่อนหน้า (${fmt(prev)})`; };
+  const tile = ([n, l, sm]) => `<div class="stat"><b>${n}</b><span>${l}</span>${sm ? `<small>${sm}</small>` : ""}</div>`;
+  const tiles = [
+    [fmt(T.searches), "ค้นหาทั้งหมด", dl(T.searches, P.searches) || `เฉลี่ยวันละ ${fmt(Math.round(T.searches / days))} ครั้ง`],
+    [fmt(T.ips), "ผู้ใช้ (IP ไม่ซ้ำ)", dl(T.ips, P.ips) || ""],
+    [fmt(T.returning_ips), "กลับมาใช้ซ้ำ", `IP ที่ใช้ ≥ 2 วัน · ${pct(T.returning_ips, T.ips)}% ของผู้ใช้`],
+    [pct(T.found, T.searches) + "%", "ค้นเจอรูปที่ตรง", `เจอ ${fmt(T.found)} · ไม่เจอ ${fmt(T.no_match)} · ไม่พบใบหน้า ${fmt(T.no_face + T.other)}`],
+    [(T.avg_ms / 1000).toFixed(1) + " วิ", "เวลาค้นหาเฉลี่ย", T.avg_matches ? `เจอเฉลี่ย ${T.avg_matches} รูป/ครั้ง` : ""],
+  ].map(tile).join("");
+  const hmax = Math.max(...A.hourly), hp = A.hourly.indexOf(hmax), dmax = D.reduce((a, b) => b.total > a.total ? b : a, D[0]);
+  const legend = SER.map(s => `<span><i style="background:${s.c}"></i>${s.n}</span>`).join("");
+  const wmax = Math.max(1, ...A.weekday), wsum = A.weekday.reduce((a, b) => a + b, 0);
+  const parts = [[SER[0], T.found, "ค้นแล้วเจอรูปของผู้ใช้ในคลัง"], [SER[1], T.no_match, "เจอใบหน้า แต่ไม่มีรูปในคลังที่เหมือนพอ — ถ้าสูง อาจต้องเพิ่มรูป หรือแนะนำให้ลองระดับ “กว้าง”"], [SER[2], T.no_face + T.other, "ผู้ใช้อัปรูปที่เห็นหน้าไม่ชัด ไฟล์เสีย หรือใหญ่เกินกำหนด"]];
+  box.innerHTML = `<div class="stats dash">${tiles}</div>
+    <div class="ana-g"><div class="cc"><h3>จำนวนการค้นหาต่อวัน</h3><p class="sub">วันที่คนใช้มากสุด: ${dLong(dmax.d)} (${fmt(dmax.total)} ครั้ง)</p><div class="lg">${legend}</div><div class="cw" id="cvDaily"></div></div></div>
+    <div class="ana-g two">
+      <div class="cc"><h3>ผู้ใช้ต่อวัน</h3><p class="sub">นับ IP ที่ไม่ซ้ำในแต่ละวัน</p><div class="cw" id="cvUsers"></div></div>
+      <div class="cc"><h3>ช่วงเวลาที่คนใช้งาน (เวลาไทย)</h3><p class="sub">ช่วงที่ใช้มากสุด ${pad2(hp)}:00–${pad2(hp)}:59 (${fmt(hmax)} ครั้ง) — เลี่ยงช่วงนี้เมื่อจะอัปเดตฐานข้อมูล</p><div class="cw" id="cvHour"></div></div>
+      <div class="cc"><h3>วันในสัปดาห์</h3><p class="sub">รวมทุกครั้งที่ค้นหาในช่วงที่เลือก</p>${A.weekday.map((v, i) => `<div class="hb" title="${TH_WD[i]}: ${fmt(v)} ครั้ง (${pct(v, wsum)}%)"><span>${TH_WD[i]}</span><div class="hbt"><i style="width:${f1(v / wmax * 100)}%"></i></div><b>${fmt(v)}</b></div>`).join("")}</div>
+      <div class="cc"><h3>ผลการค้นหา</h3><p class="sub">สัดส่วนจากการค้นหาทั้งหมด ${fmt(T.searches)} ครั้ง</p>
+        <div class="sgb" role="img" aria-label="สัดส่วนผลการค้นหา">${parts.map(([s, v]) => v ? `<span style="flex:${v};background:${s.c}" title="${s.n}: ${fmt(v)}"></span>` : "").join("")}</div>
+        <div class="oc">${parts.map(([s, v, h]) => `<div><i style="background:${s.c}"></i><span>${s.n}</span><em>${fmt(v)} · ${pct(v, T.searches)}%</em><small>${h}</small></div>`).join("")}</div></div>
+    </div>
+    <details class="guide" style="margin-top:14px"><summary>ดูเป็นตาราง / ดาวน์โหลด CSV</summary>
+      <div class="row" style="margin:10px 0"><button class="btn" id="anaCsv" type="button">ดาวน์โหลด CSV (รายวัน)</button></div>
+      <div class="tw"><table><thead><tr><th>วันที่</th><th>ค้นหาทั้งหมด</th><th>พบรูปที่ตรง</th><th>ไม่เจอรูปที่ตรง</th><th>ไม่พบใบหน้า / รูปใช้ไม่ได้</th><th>ผู้ใช้ (IP ไม่ซ้ำ)</th></tr></thead>
+      <tbody>${[...D].reverse().map(x => `<tr><td>${dLong(x.d)}</td><td>${fmt(x.total)}</td><td>${fmt(x.found)}</td><td>${fmt(x.no_match)}</td><td>${fmt(badN(x))}</td><td>${fmt(x.ips)}</td></tr>`).join("")}</tbody></table></div></details>` + note;
+  const xDay = (i, n, F) => (n - 1 - i) % Math.max(1, Math.ceil(48 / F.slot)) === 0;     // ป้ายวันเว้นตามความกว้างช่องของกราฟนั้น (กันตัวหนังสือชนกัน) และลงท้ายที่วันล่าสุดเสมอ
+  const rowsOf = x => SER.map(s => ({ c: s.c, n: s.n, v: fmt(s.get(x)) }));
+  drawCols($("#cvDaily"), { items: D, series: SER, aria: "จำนวนการค้นหาต่อวัน แยกตามผลลัพธ์", xShow: xDay, xl: x => dShort(x.d),
+    info: i => ({ title: dLong(D[i].d), rows: [...rowsOf(D[i]), { c: "var(--mu)", n: "รวม", v: fmt(D[i].total) }] }) });
+  drawLine($("#cvUsers"), { items: D, get: x => x.ips, aria: "จำนวนผู้ใช้ (IP ไม่ซ้ำ) ต่อวัน", xShow: xDay, xl: x => dShort(x.d),
+    info: i => ({ title: dLong(D[i].d), rows: [{ c: "var(--s1)", n: "ผู้ใช้ (IP)", v: fmt(D[i].ips) }, { c: "var(--mu)", n: "ค้นหา", v: fmt(D[i].total) }] }) });
+  const hsum = A.hourly.reduce((a, b) => a + b, 0);
+  drawCols($("#cvHour"), { items: A.hourly, series: [{ c: "var(--s1)", get: v => v }], aria: "จำนวนการค้นหาแยกตามชั่วโมง", peak: true, xShow: i => i % 3 === 0, xl: (v, i) => pad2(i),
+    info: i => ({ title: `${pad2(i)}:00–${pad2(i)}:59`, rows: [{ c: "var(--s1)", n: "ค้นหา", v: `${fmt(A.hourly[i])} ครั้ง (${pct(A.hourly[i], hsum)}%)` }] }) });
+}
+async function loadAna(days = anDays) {
+  const seq = ++anSeq; anDays = days;
+  document.querySelectorAll("#anaRange button").forEach(b => b.setAttribute("aria-checked", +b.dataset.d === days));
+  const box = $("#anaBox"); if (AN) box.classList.add("busy");          // โหลดซ้ำ: ค้างภาพเดิมจางลง ไม่กระพริบ
+  try { const d = await api("/api/admin/analytics?days=" + days); if (seq !== anSeq) return; AN = d; renderAna(); }
+  finally { if (seq === anSeq) box.classList.remove("busy"); }
+}
+$("#anaRange").onclick = async e => {
+  const b = e.target.closest("button[data-d]"); if (!b || +b.dataset.d === anDays && AN) return;
+  try { await loadAna(+b.dataset.d); } catch (err) { if (err.status === 401) { toLogin(); popup("err", "เซสชันหมดอายุ", "กรุณาเข้าสู่ระบบใหม่"); } else popup("err", "ดึงสถิติไม่สำเร็จ", err.message); }
+};
+$("#anaBox").onclick = e => {
+  const b = e.target.closest("#anaCsv"); if (!b || !AN) return;
+  const csv = "﻿" + [["วันที่", "ค้นหาทั้งหมด", "พบรูปที่ตรง", "ไม่เจอรูปที่ตรง", "ไม่พบใบหน้า", "รูปใช้ไม่ได้", "ผู้ใช้ (IP ไม่ซ้ำ)"], ...AN.daily.map(x => [x.d, x.total, x.found, x.no_match, x.no_face, x.other, x.ips])].map(r => r.join(",")).join("\r\n");
+  save(csv, `stss-usage-${AN.from}_${AN.to}.csv`, "text/csv;charset=utf-8"); api("/api/admin/audit", { method: "POST", body: { action: "export_stats" } }).catch(() => {}); popup("ok", "ดาวน์โหลด CSV แล้ว", `${AN.daily.length} วัน`);
+};
+let anaRz = 0; addEventListener("resize", () => { clearTimeout(anaRz); anaRz = setTimeout(() => { if (AN && !$("#p-ana").hidden && !$("#app").hidden) renderAna(); }, 150); });
+
+/* ───────── ประกาศหน้าเว็บ (การ์ด “อัปเดตล่าสุด”) ───────── */
+let ANN = [], annEdit = 0;
+const ANN_K = { photos: "เพิ่มรูปแล้ว", news: "ข่าวสาร", update: "ปรับปรุงระบบ", notice: "แจ้งให้ทราบ" };
+async function loadAnn() { const d = await api("/api/admin/announcements"); ANN = d.items || []; renderAnn(); }
+function renderAnn() {
+  const pub = ANN.filter(x => x.published).length;
+  $("#annSub").textContent = `ทั้งหมด ${fmt(ANN.length)} รายการ · แสดงบนเว็บ ${fmt(pub)} · หน้าเว็บโชว์ 20 รายการล่าสุดที่เผยแพร่ (ปักหมุดขึ้นก่อน)`;
+  $("#annBox").innerHTML = ANN.length ? `<div class="alist">${ANN.map(a => `<div class="ali${a.published ? "" : " off"}" data-id="${a.id}">
+      <div class="m"><span class="tag">${esc(ANN_K[a.kind] || a.kind)}</span>${a.pinned ? '<span class="tag">📌 ปักหมุด</span>' : ""}${a.published ? "" : '<span class="tag off">ซ่อนอยู่ — ยังไม่ขึ้นเว็บ</span>'}<span>${esc(dLong(a.date))}</span>${a.created_by ? `<span>โดย ${esc(a.created_by)}</span>` : ""}</div>
+      <div class="t">${esc(a.title)}</div>${a.body ? `<div class="b">${esc(a.body)}</div>` : ""}
+      <div class="acts"><button class="btn" type="button" data-a="edit">แก้ไข</button><button class="btn" type="button" data-a="pin">${a.pinned ? "เลิกปักหมุด" : "ปักหมุด"}</button><button class="btn" type="button" data-a="vis">${a.published ? "ซ่อนจากหน้าเว็บ" : "แสดงบนหน้าเว็บ"}</button><button class="btn warn" type="button" data-a="del">ลบ</button></div></div>`).join("")}</div>`
+    : '<div class="empty">ยังไม่มีประกาศ — พิมพ์ในกรอบด้านบนแล้วกด “เผยแพร่ประกาศ” ได้เลย</div>';
+}
+function annUi() {
+  $("#annHead").textContent = annEdit ? `แก้ไขประกาศ #${annEdit}` : "เพิ่มประกาศใหม่";
+  $("#annSave").textContent = annEdit ? "บันทึกการแก้ไข" : "เผยแพร่ประกาศ"; $("#annCancel").hidden = !annEdit;
+  $("#annCnt").textContent = `${$("#annB").value.length} / 800`;
+}
+function annReset() { annEdit = 0; $("#annForm").reset(); $("#annV").checked = true; annUi(); }
+$("#annB").oninput = () => { $("#annCnt").textContent = `${$("#annB").value.length} / 800`; };
+$("#annCancel").onclick = annReset;
+const annBody = a => ({ title: a.title, body: a.body || "", kind: a.kind, event_date: a.event_date || null, pinned: !!a.pinned, published: !!a.published });
+$("#annForm").onsubmit = e => {
+  e.preventDefault(); const title = $("#annT").value.trim();
+  if (!title) return popup("warn", "ยังไม่ได้พิมพ์หัวข้อ", "กรุณาพิมพ์หัวข้อประกาศก่อน");
+  const body = { title, body: $("#annB").value.trim(), kind: $("#annK").value, event_date: $("#annD").value || null, pinned: $("#annP").checked, published: $("#annV").checked }, editing = annEdit;
+  act($("#annSave"), async () => {
+    await api(editing ? "/api/admin/announcements/update" : "/api/admin/announcements", { method: "POST", body: editing ? { id: editing, ...body } : body });
+    annReset(); await loadAnn(); return editing;
+  }, { busy: "กำลังบันทึก…", fail: "บันทึกประกาศไม่สำเร็จ",
+       ok: ed => [ed ? "บันทึกการแก้ไขแล้ว" : body.published ? "เผยแพร่ประกาศแล้ว" : "บันทึกเป็นร่างแล้ว", body.published ? "ผู้ใช้จะเห็นในการ์ด “อัปเดตล่าสุด” เมื่อเปิดหรือรีเฟรชหน้าเว็บหลัก" : "ยังไม่ขึ้นหน้าเว็บ — กด “แสดงบนหน้าเว็บ” เมื่อพร้อม"] }).then(annUi);
+};
+$("#annBox").onclick = async e => {
+  const b = e.target.closest("button[data-a]"); if (!b) return;
+  const a = ANN.find(x => String(x.id) === b.closest(".ali").dataset.id); if (!a) return;
+  if (b.dataset.a === "edit") {
+    annEdit = a.id; $("#annT").value = a.title; $("#annB").value = a.body || ""; $("#annK").value = a.kind; $("#annD").value = a.event_date || ""; $("#annP").checked = a.pinned; $("#annV").checked = a.published;
+    annUi(); $("#annForm").scrollIntoView({ behavior: "smooth", block: "start" }); $("#annT").focus({ preventScroll: true }); return;
+  }
+  if (b.dataset.a === "del") {
+    const go = await showModal({ kind: "warn", title: "ลบประกาศนี้?", msg: `“${a.title}” จะหายจากหน้าเว็บทันทีและกู้คืนไม่ได้ (ถ้าแค่อยากให้หายชั่วคราว ใช้ “ซ่อนจากหน้าเว็บ” แทน)`, buttons: [{ label: "ยกเลิก", value: false }, { label: "ลบประกาศ", cls: "warn", value: true }] });
+    if (!go) return;
+    return act(b, async () => { await api("/api/admin/announcements/delete", { method: "POST", body: { id: a.id } }); if (annEdit === a.id) annReset(); await loadAnn(); }, { busy: "กำลังลบ…", fail: "ลบไม่สำเร็จ", ok: "ลบประกาศแล้ว" });
+  }
+  const patch = b.dataset.a === "pin" ? { pinned: !a.pinned } : { published: !a.published };
+  act(b, async () => { await api("/api/admin/announcements/update", { method: "POST", body: { id: a.id, ...annBody(a), ...patch } }); await loadAnn(); },
+    { busy: "กำลังบันทึก…", fail: "บันทึกไม่สำเร็จ", ok: () => [patch.pinned === undefined ? (patch.published ? "แสดงบนหน้าเว็บแล้ว" : "ซ่อนจากหน้าเว็บแล้ว") : (patch.pinned ? "ปักหมุดแล้ว" : "เลิกปักหมุดแล้ว")] });
+};
 
 /* ───────── รูปที่ถูกซ่อน ───────── */
 let HID = [];

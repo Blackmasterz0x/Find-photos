@@ -210,6 +210,30 @@ main{width:min(780px,100%);margin:0 auto;padding:22px 16px calc(32px + env(safe-
 .tnc-link{background:none;border:0;color:var(--mu);text-decoration:underline;font:inherit;cursor:pointer;padding:0}
 .tnc-link:hover{color:var(--ac)}
 
+/* อัปเดตล่าสุด (แอดมินพิมพ์เองในหน้าแอดมิน) */
+.news{margin-bottom:16px;padding:18px 20px 12px}
+.news-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+.news-h h2{margin:0;font-size:1.12rem;font-weight:500;display:flex;align-items:center;gap:8px}
+.news-h h2 .ic{color:var(--ac);filter:drop-shadow(0 0 6px rgba(var(--ac-rgb),calc(.55*var(--gl))))}
+.news-n{font-size:.78rem;color:var(--mu)}
+.news-l{list-style:none;margin:0;padding:0}
+.news-i{padding:11px 0;border-top:1px solid var(--fill-bd);--k:var(--ac);--kr:var(--ac-rgb)}
+.news-i:first-child{border-top:0}
+.k-photos{--k:var(--ok);--kr:var(--ok-rgb)}.k-news{--k:var(--ac);--kr:var(--ac-rgb)}.k-update{--k:var(--ac2);--kr:var(--ac2-rgb)}.k-notice{--k:var(--warn);--kr:var(--warn-rgb)}
+.news-m{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:.78rem;color:var(--mu);margin-bottom:3px}
+.news-tag{padding:0 9px;border-radius:99px;font-size:.74rem;line-height:1.6;color:var(--k);border:1px solid rgba(var(--kr),.5);background:rgba(var(--kr),.1)}
+.news-new{padding:0 8px;border-radius:99px;font-size:.7rem;line-height:1.6;font-weight:700;color:var(--pri-ink);background:var(--pri)}
+.news-pin{display:inline-flex;align-items:center;gap:3px;color:var(--mu)}
+.news-t{display:block;width:100%;margin:0;padding:0;text-align:left;font:500 1rem/1.45 Kanit,sans-serif;color:var(--tx);background:none;border:0;cursor:default;overflow-wrap:anywhere}
+.news-t.has{cursor:pointer}
+.news-t.has::after{content:"";display:inline-block;width:.45em;height:.45em;margin-left:.5em;border:solid var(--mu);border-width:0 2px 2px 0;transform:translateY(-.15em) rotate(45deg);transition:transform .2s}
+.news-i.open .news-t.has::after{transform:translateY(.05em) rotate(225deg)}
+.news-t:focus-visible,.news-more:focus-visible{outline:2px solid var(--ac);outline-offset:3px;border-radius:6px}
+.news-b{margin:4px 0 0;color:var(--mu);font-size:.9rem;white-space:pre-line;overflow-wrap:anywhere;display:none}
+.news-i.open .news-b{display:block}
+.news-more{display:block;width:100%;margin-top:4px;padding:8px;background:none;border:0;border-top:1px solid var(--fill-bd);color:var(--ac);font:500 .9rem Kanit,sans-serif;cursor:pointer}
+.news-more:hover{text-shadow:0 0 10px rgba(var(--ac-rgb),calc(.6*var(--gl)))}
+
 footer{text-align:center;padding:6px 16px calc(36px + env(safe-area-inset-bottom))}
 .socials{display:flex;justify-content:center;gap:14px;margin-bottom:20px;flex-wrap:wrap}
 .social{display:inline-flex;align-items:center;gap:9px;padding:11px 22px;border-radius:99px;background:var(--fill);border:1px solid var(--fill-bd);color:var(--tx);font-weight:500;font-size:.95rem;transition:.25s;text-decoration:none}
@@ -227,6 +251,7 @@ footer a{color:var(--ac)}
   header{padding-top:calc(56px + env(safe-area-inset-top))}
   main{padding-left:12px;padding-right:12px}
   .panel{padding:16px;border-radius:20px}
+  .news{padding:14px 16px 8px}
   .drop{padding:22px 12px}
   .pvw{width:88px;height:88px}
   .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
@@ -255,6 +280,8 @@ footer a{color:var(--ac)}
     <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l9.5 17H2.5L12 3z"/><path d="M12 10v4"/><circle cx="12" cy="17.2" r=".4" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
     <symbol id="i-pal" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.6-1.2-1.8-1.2-3 0-1 .8-1.7 1.9-1.7H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/><circle cx="10" cy="7" r="1" fill="currentColor"/><circle cx="15" cy="7" r="1" fill="currentColor"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3.5 4H6.5L10 9z"/></symbol>
   </defs>
 </svg>
 <div class="bg" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div></div>
@@ -276,6 +303,12 @@ footer a{color:var(--ac)}
 </header>
 
 <main>
+  <section class="panel news" id="news" aria-labelledby="newsT" hidden>
+    <div class="news-h"><h2 id="newsT"><svg class="ic" viewBox="0 0 24 24"><use href="#i-bell"/></svg>อัปเดตล่าสุด</h2><span class="news-n" id="newsN"></span></div>
+    <ul class="news-l" id="newsL"></ul>
+    <button class="news-more" id="newsMore" type="button" hidden></button>
+  </section>
+
   <section class="panel" aria-label="ค้นหารูป">
     <div class="drop" id="drop" tabindex="0" role="button" aria-label="เลือกรูปใบหน้า">
       <div class="idle">
@@ -455,6 +488,48 @@ async function ping(n = 0) {
   } catch { chip("", n ? "ระบบกำลังเริ่มทำงาน รอสักครู่…" : "กำลังเชื่อมต่อระบบ…"); if (n < 60) setTimeout(() => ping(n + 1), 3000); else chip("err", "เชื่อมต่อไม่ได้ ลองรีเฟรชหน้านี้"); }
 }
 ping();
+
+/* ---------- อัปเดตล่าสุด (แอดมินพิมพ์ในหน้าแอดมิน) ---------- */
+const NEWS_TAG = { photos: "เพิ่มรูปแล้ว", news: "ข่าวสาร", update: "ปรับปรุงระบบ", notice: "แจ้งให้ทราบ" };
+const NEWS_FIRST = 3;
+let NEWS = [], newsAll = false, newsAt = 0;
+const thDate = s => {
+  const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(s || ""); if (!m) return "";
+  try { return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" }); } catch { return s; }
+};
+const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };   // ข้อความจากแอดมินใส่ด้วย textContent เสมอ ไม่ใช้ innerHTML
+function renderNews() {
+  const box = $("#news"), list = $("#newsL"); box.hidden = !NEWS.length; list.textContent = "";
+  if (!NEWS.length) return;
+  $("#newsN").textContent = NEWS.length > NEWS_FIRST ? `${NEWS.length} รายการ` : "";
+  (newsAll ? NEWS : NEWS.slice(0, NEWS_FIRST)).forEach(it => {
+    const kind = NEWS_TAG[it.kind] ? it.kind : "news", li = mk("li", "news-i k-" + kind), meta = mk("div", "news-m");
+    meta.append(mk("span", "news-tag", NEWS_TAG[kind]));
+    const d = thDate(it.date); if (d) meta.append(mk("span", "", d));
+    if (it.created && Date.now() - Date.parse(it.created) < 7 * 864e5) meta.append(mk("span", "news-new", "ใหม่"));
+    if (it.pinned) { const p = mk("span", "news-pin"); p.innerHTML = '<svg class="ic" viewBox="0 0 24 24"><use href="#i-pin"/></svg>'; p.title = "ปักหมุด"; p.setAttribute("aria-label", "ปักหมุด"); meta.append(p); }
+    const body = (it.body || "").trim(), t = mk("button", "news-t" + (body ? " has" : ""), it.title || "");
+    t.type = "button";
+    li.append(meta, t);
+    if (body) {
+      const b = mk("p", "news-b", body); b.id = "nb" + it.id; li.append(b);
+      t.setAttribute("aria-expanded", "false"); t.setAttribute("aria-controls", b.id);
+      t.onclick = () => t.setAttribute("aria-expanded", li.classList.toggle("open"));
+    }
+    list.append(li);
+  });
+  const more = $("#newsMore"); more.hidden = NEWS.length <= NEWS_FIRST;
+  more.textContent = newsAll ? "แสดงน้อยลง" : `ดูทั้งหมด (${NEWS.length})`;
+}
+$("#newsMore").onclick = () => { newsAll = !newsAll; renderNews(); };
+async function loadNews(n = 0) {
+  try {
+    const r = await fetch(API + "/api/announcements", { cache: "no-store" }); if (!r.ok) throw 0;
+    const d = await r.json(); NEWS = Array.isArray(d.items) ? d.items : []; newsAt = Date.now(); renderNews();
+  } catch { if (n < 8) setTimeout(() => loadNews(n + 1), 6000); }      // เซิร์ฟเวอร์ตื่นช้า/อ่านไม่ได้ → ลองใหม่เงียบ ๆ ไม่รบกวนการค้นหา ไม่มีประกาศก็ไม่แสดงการ์ด
+}
+loadNews();
+document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - newsAt > 120000) loadNews(); });
 
 /* ---------- เลือก / ถ่ายรูป ---------- */
 const hint = () => { $("#hint").textContent = document.querySelector("input[name=lv]:checked").dataset.h; };

@@ -763,10 +763,10 @@ def admin_face(request: Request, file: UploadFile = File(...), x_pre_token: str 
 
 
 class AuditReq(BaseModel):
-    action: Literal["logout", "export_csv", "export_removed"]
+    action: Literal["logout", "export_csv", "export_removed", "export_stats"]
 
 
-AUDIT_LABEL = {"logout": "ออกจากระบบ", "export_csv": "ดาวน์โหลดประวัติการค้นหา (CSV)", "export_removed": "ดาวน์โหลด removed.txt"}
+AUDIT_LABEL = {"logout": "ออกจากระบบ", "export_csv": "ดาวน์โหลดประวัติการค้นหา (CSV)", "export_removed": "ดาวน์โหลด removed.txt", "export_stats": "ดาวน์โหลดสถิติการใช้งาน (CSV)"}
 
 
 @app.post("/api/admin/audit")
@@ -972,6 +972,271 @@ def admin_auditlog(request: Request, x_admin_token: str = Header("")):
         note = e.detail if isinstance(e, HTTPException) else str(e)
         return {"headers": AUDIT_HEADERS,
                 "rows": [[r["time"], r["admin"], r["ip"], r["action"], r["detail"], r["result"]] for r in AUDIT_BUF], "source": "memory", "note": str(note)}
+
+
+
+# ───────────────────────── ประกาศ / อัปเดตล่าสุด (แอดมินพิมพ์เอง → ขึ้นการ์ดบนเว็บหลัก) ─────────────────────────
+ANN_KINDS = {"photos": "เพิ่มรูปแล้ว", "news": "ข่าวสาร", "update": "ปรับปรุงระบบ", "notice": "แจ้งให้ทราบ"}
+ANN_PUBLIC_LIMIT = 20
+ANN_CACHE = {"t": 0.0, "items": [], "ok": True, "err": ""}
+ANN_LOCK = threading.Lock()
+
+
+def _clean_text(v, n: int, one_line=False) -> str:
+    """ตัดอักขระควบคุม/NUL (ฐานข้อมูลรับไม่ได้) และจำกัดความยาว — เก็บการขึ้นบรรทัดใหม่ไว้ยกเว้นช่องหัวข้อ"""
+    s = str(v or "").replace("\r\n", "\n").replace("\r", "\n")
+    if one_line:
+        s = s.replace("\n", " ")
+    s = "".join(ch for ch in s if ch == "\n" or (ch >= " " and ch != "\x7f"))
+    return s.strip()[:n]
+
+
+def _ann_day(r: dict) -> str:
+    """วันที่ที่ใช้เรียง/แสดง = วันที่กิจกรรมที่แอดมินใส่ ถ้าไม่ใส่ใช้วันที่สร้าง (เวลาไทย)"""
+    d = str(r.get("event_date") or "").strip()
+    return d[:10] if re.match(r"^\d{4}-\d\d-\d\d", d) else th_time(r.get("created_at"))[:10]
+
+
+def _ann_item(r: dict, admin=False) -> dict:
+    out = {"id": r.get("id"), "title": r.get("title") or "", "body": r.get("body") or "", "kind": r.get("kind") if r.get("kind") in ANN_KINDS else "news",
+           "date": _ann_day(r), "event_date": r.get("event_date") or None, "pinned": bool(r.get("pinned")), "created": r.get("created_at")}
+    if admin:
+        out.update(published=bool(r.get("published", True)), created_by=r.get("created_by") or "", updated=r.get("updated_at"))
+    return out
+
+
+def _ann_sort(items: list) -> list:
+    return sorted(items, key=lambda x: (x["pinned"], x["date"], x["id"] or 0), reverse=True)     # ปักหมุดก่อน แล้วใหม่สุดก่อน
+
+
+def public_announcements() -> list:
+    """รายการที่เผยแพร่แล้ว สำหรับหน้าเว็บหลัก — แคช 30 วินาที, ถ้าอ่านฐานข้อมูลไม่ได้ให้ใช้ของเดิมที่แคชไว้ (ไม่ทำให้เว็บหลักพัง)"""
+    c = ANN_CACHE
+    if time.time() - c["t"] < 30 or not supa.configured():
+        return c["items"]
+    if not ANN_LOCK.acquire(blocking=False):             # มีคนกำลังรีเฟรชอยู่ — ใช้ของเดิมไปก่อน ไม่ต้องรอ
+        return c["items"]
+    try:
+        try:
+            rows = supa.select("announcements", {"select": "id,title,body,kind,event_date,pinned,created_at", "published": "eq.true",
+                                                 "order": "created_at.desc", "limit": 100})
+            c["items"] = _ann_sort([_ann_item(r) for r in rows])[:ANN_PUBLIC_LIMIT]
+            c["ok"], c["err"] = True, ""
+        except Exception as e:
+            c["ok"] = False
+            if str(e) != c["err"]:                       # ล็อกครั้งเดียวต่อข้อผิดพลาดเดิม ไม่ให้ล็อกเต็ม
+                print(f"[db] อ่านประกาศไม่สำเร็จ (สร้างตาราง announcements แล้วหรือยัง? รัน supabase_schema.sql): {e}", flush=True)
+            c["err"] = str(e)
+        c["t"] = time.time()
+        return c["items"]
+    finally:
+        ANN_LOCK.release()
+
+
+@app.get("/api/announcements")
+def announcements():
+    return {"items": public_announcements()}
+
+
+class AnnReq(BaseModel):
+    title: str = Field(min_length=1, max_length=120)
+    body: str = Field("", max_length=800)
+    kind: Literal["photos", "news", "update", "notice"] = "photos"
+    event_date: str | None = Field(None, max_length=10)
+    pinned: bool = False
+    published: bool = True
+
+
+class AnnEditReq(AnnReq):
+    id: int = Field(ge=1)
+
+
+class AnnIdReq(BaseModel):
+    id: int = Field(ge=1)
+
+
+def _ann_row(b: AnnReq) -> dict:
+    title = _clean_text(b.title, 120, one_line=True)
+    if not title:
+        raise HTTPException(400, "ยังไม่ได้พิมพ์หัวข้อประกาศ")
+    day = (b.event_date or "").strip()
+    if day:
+        try:
+            dd = datetime.strptime(day, "%Y-%m-%d").date()
+            assert 2000 <= dd.year <= 2100
+            day = dd.isoformat()
+        except (ValueError, AssertionError):
+            raise HTTPException(400, "วันที่ต้องเป็นรูปแบบ ปปปป-ดด-วว เช่น 2026-12-20")
+    return {"title": title, "body": _clean_text(b.body, 800), "kind": b.kind, "event_date": day or None, "pinned": bool(b.pinned), "published": bool(b.published)}
+
+
+def _ann_fail(a, action: str, detail: str, e) -> HTTPException:
+    """ฐานข้อมูลปฏิเสธ → บันทึกว่าล้มเหลว + บอกแอดมินตรง ๆ (ส่วนใหญ่เกิดเพราะยังไม่ได้รัน supabase_schema.sql)"""
+    msg = str(e)
+    hint = " — ยังไม่ได้สร้างตาราง announcements? เปิด Supabase → SQL Editor แล้วรันไฟล์ supabase_schema.sql อีกครั้ง" \
+        if isinstance(e, supa.SupaError) and (e.status in (403, 404) or "announcements" in msg) else ""
+    audit(a["name"], a["ip"], action, f"{detail} | ไม่สำเร็จ: {msg[:160]}", False)
+    return HTTPException(502, f"บันทึกไม่สำเร็จ: {msg[:200]}{hint}")
+
+
+def _need_db():
+    if not supa.configured():
+        raise HTTPException(503, "ยังไม่ได้ตั้งค่า SUPABASE_URL / SUPABASE_SERVICE_KEY")
+
+
+def _ann_tags(row: dict) -> str:
+    return f"({ANN_KINDS[row['kind']]}){' · ปักหมุด' if row['pinned'] else ''}{'' if row['published'] else ' · ซ่อนอยู่'}"
+
+
+@app.get("/api/admin/announcements")
+def admin_ann_list(request: Request, x_admin_token: str = Header("")):
+    admin_auth(request, x_admin_token)                   # เปิดแท็บถี่ จึงไม่บันทึก audit (ที่บันทึกคือตอนเพิ่ม/แก้/ลบ)
+    _need_db()
+    try:
+        rows = supa.select("announcements", {"select": "*", "order": "created_at.desc", "limit": 300})
+    except supa.SupaError as e:
+        hint = " — ยังไม่ได้สร้างตาราง announcements? รันไฟล์ supabase_schema.sql ใน Supabase SQL Editor" if e.status in (403, 404) else ""
+        raise HTTPException(502, f"อ่านประกาศไม่สำเร็จ: {e.message[:200]}{hint}")
+    return {"items": _ann_sort([_ann_item(r, admin=True) for r in rows]), "kinds": ANN_KINDS, "public_limit": ANN_PUBLIC_LIMIT}
+
+
+@app.post("/api/admin/announcements")
+def admin_ann_create(request: Request, body: AnnReq, x_admin_token: str = Header("")):
+    a = admin_auth(request, x_admin_token)
+    _need_db()
+    row = _ann_row(body)
+    try:
+        res = supa.insert("announcements", {**row, "created_by": a["name"]}, returning=True)
+    except supa.SupaError as e:
+        raise _ann_fail(a, "เพิ่มประกาศ", f"“{row['title']}”", e)
+    ANN_CACHE["t"] = 0.0                                 # ให้หน้าเว็บหลักเห็นทันที
+    audit(a["name"], a["ip"], "เพิ่มประกาศ", f"“{row['title']}” {_ann_tags(row)}")
+    res = res if isinstance(res, list) else [res]
+    return {"ok": True, "item": _ann_item(res[0], admin=True) if res and res[0] else None}
+
+
+@app.post("/api/admin/announcements/update")
+def admin_ann_update(request: Request, body: AnnEditReq, x_admin_token: str = Header("")):
+    a = admin_auth(request, x_admin_token)
+    _need_db()
+    row = _ann_row(body)
+    try:
+        res = supa.update("announcements", {"id": f"eq.{body.id}"}, {**row, "updated_at": utc_now()})
+    except supa.SupaError as e:
+        raise _ann_fail(a, "แก้ประกาศ", f"#{body.id} “{row['title']}”", e)
+    if not res:
+        audit(a["name"], a["ip"], "แก้ประกาศ", f"#{body.id} ไม่พบประกาศนี้ (อาจถูกลบไปแล้ว)", False)
+        raise HTTPException(404, "ไม่พบประกาศนี้ (อาจถูกลบไปแล้ว) — กดรีเฟรชรายการ")
+    ANN_CACHE["t"] = 0.0
+    audit(a["name"], a["ip"], "แก้ประกาศ", f"#{body.id} “{row['title']}” {_ann_tags(row)}")
+    return {"ok": True, "item": _ann_item(res[0], admin=True)}
+
+
+@app.post("/api/admin/announcements/delete")
+def admin_ann_delete(request: Request, body: AnnIdReq, x_admin_token: str = Header("")):
+    a = admin_auth(request, x_admin_token)
+    _need_db()
+    try:
+        res = supa.delete("announcements", {"id": f"eq.{body.id}"})
+    except supa.SupaError as e:
+        raise _ann_fail(a, "ลบประกาศ", f"#{body.id}", e)
+    if not res:
+        audit(a["name"], a["ip"], "ลบประกาศ", f"#{body.id} ไม่พบประกาศนี้", False)
+        raise HTTPException(404, "ไม่พบประกาศนี้ (อาจถูกลบไปแล้ว) — กดรีเฟรชรายการ")
+    ANN_CACHE["t"] = 0.0
+    audit(a["name"], a["ip"], "ลบประกาศ", f"#{body.id} “{res[0].get('title', '')}”")
+    return {"ok": True}
+
+
+# ───────────────────────── สถิติการใช้งาน (กราฟหน้าแอดมิน) ─────────────────────────
+ANA_ROWS_CAP = 60_000                                    # อ่านประวัติสูงสุดกี่แถวต่อครั้ง (กันเซิร์ฟเวอร์ช้าเมื่อข้อมูลเยอะมาก)
+ANA_CACHE = {}                                           # วัน -> (เวลา, ผลลัพธ์) แคช 60 วินาที — กดเปลี่ยนช่วงไปมาไม่ยิงฐานข้อมูลซ้ำ
+
+
+def build_analytics(rows, days: int, now=None, with_prev=True) -> dict:
+    """รวมแถวจาก search_logs เป็นตัวเลขสำหรับกราฟ — ฟังก์ชันล้วน ๆ (ไม่แตะฐานข้อมูล) ทดสอบง่าย
+    นับตามวันเวลาไทย · ช่วงปัจจุบัน = `days` วันล่าสุดรวมวันนี้ · ช่วงก่อนหน้า = `days` วันก่อนหน้านั้น (ไว้เทียบ)
+    ผลลัพธ์เป็นตัวเลขรวมเท่านั้น — ไม่ส่ง IP ใครออกไป"""
+    today = (now or datetime.now(TZ_TH)).astimezone(TZ_TH).date()
+    start = today - timedelta(days=days - 1)
+    s0, p0 = start.isoformat(), (start - timedelta(days=days)).isoformat()
+    order = [(start + timedelta(days=i)).isoformat() for i in range(days)]
+    daily = {d: {"d": d, "total": 0, "found": 0, "no_match": 0, "no_face": 0, "other": 0, "ips": 0} for d in order}
+    day_ips = {d: set() for d in order}
+    ip_days = defaultdict(set)
+    hourly, weekday = [0] * 24, [0] * 7
+    wd = {d: (start + timedelta(days=i)).weekday() for i, d in enumerate(order)}
+    ms_sum = ms_n = match_sum = 0
+    prev = {"searches": 0, "found": 0}
+    prev_ips = set()
+    oldest = None
+    for r in rows:
+        t = th_time(r.get("created_at"))
+        if len(t) < 19 or t[4] != "-":
+            continue
+        d = t[:10]
+        if oldest is None or d < oldest:
+            oldest = d
+        out, m = r.get("outcome"), int(r.get("matches") or 0)
+        kind = ("found" if m > 0 else "no_match") if out == "ok" else ("no_face" if out == "no_face" else "other")
+        ip = str(r.get("ip") or "")
+        if d in daily:
+            x = daily[d]
+            x["total"] += 1
+            x[kind] += 1
+            if ip:
+                day_ips[d].add(ip)
+                ip_days[ip].add(d)
+            hourly[int(t[11:13])] += 1
+            weekday[wd[d]] += 1
+            ms = int(r.get("ms") or 0)
+            if ms > 0:
+                ms_sum, ms_n = ms_sum + ms, ms_n + 1
+            if kind == "found":
+                match_sum += m
+        elif with_prev and p0 <= d < s0:
+            prev["searches"] += 1
+            prev["found"] += kind == "found"
+            if ip:
+                prev_ips.add(ip)
+    for d in order:
+        daily[d]["ips"] = len(day_ips[d])
+    tot = {k: sum(daily[d][k] for d in order) for k in ("total", "found", "no_match", "no_face", "other")}
+    uniq = set().union(*day_ips.values()) if day_ips else set()
+    return {"days": days, "from": s0, "to": today.isoformat(), "daily": [daily[d] for d in order], "hourly": hourly, "weekday": weekday,
+            "totals": {"searches": tot["total"], "found": tot["found"], "no_match": tot["no_match"], "no_face": tot["no_face"], "other": tot["other"],
+                       "ips": len(uniq), "returning_ips": sum(1 for v in ip_days.values() if len(v) >= 2),
+                       "avg_ms": round(ms_sum / ms_n) if ms_n else 0, "avg_matches": round(match_sum / tot["found"], 1) if tot["found"] else 0},
+            "prev": {"available": with_prev, "searches": prev["searches"], "found": prev["found"], "ips": len(prev_ips)},
+            "oldest": oldest}
+
+
+@app.get("/api/admin/analytics")
+def admin_analytics(request: Request, days: int = 30, x_admin_token: str = Header("")):
+    admin_auth(request, x_admin_token)                   # เรียกถี่ (กดเปลี่ยนช่วงวัน) จึงไม่บันทึก audit
+    days = days if days in (7, 14, 30, 90) else 30
+    _need_db()
+    hit = ANA_CACHE.get(days)
+    if hit and time.time() - hit[0] < 60:
+        return hit[1]
+    with_prev = SEARCH_LOG_DAYS == 0 or SEARCH_LOG_DAYS >= days * 2     # ประวัติเก่ากว่านั้นถูกลบทิ้งแล้ว เทียบช่วงก่อนหน้าไม่ได้
+    today = datetime.now(TZ_TH).date()
+    since = datetime.combine(today - timedelta(days=days * (2 if with_prev else 1) - 1), datetime.min.time(), tzinfo=TZ_TH).astimezone(timezone.utc)
+    try:
+        rows = supa.select_all("search_logs", {"select": "id,created_at,ip,outcome,matches,ms", "created_at": "gte." + since.isoformat(),
+                                               "order": "created_at.desc,id.desc"}, cap=ANA_ROWS_CAP)
+    except supa.SupaError as e:
+        raise HTTPException(502, f"อ่านประวัติการค้นหาไม่สำเร็จ: {e.message[:200]}")
+    seen, uniq = set(), []
+    for r in rows:                                       # ระหว่างดึงทีละหน้า ถ้ามีคนค้นหาเพิ่ม แถวอาจเลื่อนซ้ำข้ามหน้า — ตัดซ้ำด้วย id
+        if r.get("id") not in seen:
+            seen.add(r.get("id"))
+            uniq.append(r)
+    data = build_analytics(uniq, days, with_prev=with_prev)
+    data.update(rows=len(uniq), truncated=len(rows) >= ANA_ROWS_CAP, retention_days=SEARCH_LOG_DAYS,
+                generated=datetime.now(TZ_TH).strftime("%Y-%m-%d %H:%M:%S"))
+    ANA_CACHE[days] = (time.time(), data)
+    return data
 
 
 

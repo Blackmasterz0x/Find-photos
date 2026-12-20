@@ -49,13 +49,36 @@ create table if not exists public.admin_faces (
   created_at timestamptz not null default now()
 );
 
+-- 5) ประกาศ / อัปเดตล่าสุด (แอดมินพิมพ์เองในหน้าแอดมิน → ขึ้นการ์ด "อัปเดตล่าสุด" บนเว็บหลัก) ──
+create table if not exists public.announcements (
+  id         bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  title      text        not null,                            -- หัวข้อ เช่น "กิจกรรมกีฬาสี 67 เพิ่มรูปแล้ว"
+  body       text        not null default '',                 -- รายละเอียด (ไม่บังคับ)
+  kind       text        not null default 'photos',           -- photos = เพิ่มรูปแล้ว | news = ข่าวสาร | update = ปรับปรุงระบบ | notice = แจ้งให้ทราบ
+  event_date date,                                            -- วันที่ของกิจกรรม/ประกาศ (ไม่ใส่ = ใช้วันที่สร้าง)
+  pinned     boolean     not null default false,              -- ปักหมุดไว้บนสุด
+  published  boolean     not null default true,               -- false = ซ่อนไว้ (ยังไม่ขึ้นเว็บ)
+  created_by text
+);
+create index if not exists announcements_time_idx on public.announcements (created_at desc);
+
 -- ── ความปลอดภัย: เปิด RLS + ถอนสิทธิ์ anon/authenticated ──
 alter table public.search_logs   enable row level security;
 alter table public.admin_logs    enable row level security;
 alter table public.hidden_photos enable row level security;
 alter table public.admin_faces   enable row level security;
-revoke all on public.search_logs, public.admin_logs, public.hidden_photos, public.admin_faces from anon, authenticated;
+alter table public.announcements enable row level security;
+revoke all on public.search_logs, public.admin_logs, public.hidden_photos, public.admin_faces, public.announcements from anon, authenticated;
 
--- 5) ที่เก็บไฟล์ฐานข้อมูลใบหน้า (private bucket) ────────────────────
+-- ให้เซิร์ฟเวอร์ (service_role) เข้าถึงตารางเหล่านี้ได้เสมอ
+-- จำเป็นเมื่อสร้างโปรเจกต์โดยไม่ติ๊ก "Grant API access to new tables automatically" (ค่าเริ่มต้นของ Supabase ใหม่ — ตารางใหม่จะไม่มีสิทธิ์ให้ใครเลยจนกว่าจะ grant)
+-- ถ้าติ๊กไว้แล้วบรรทัดนี้ก็ไม่เสียหาย (รันซ้ำได้)
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.search_logs, public.admin_logs, public.hidden_photos, public.admin_faces, public.announcements to service_role;
+grant usage, select on all sequences in schema public to service_role;
+
+-- 6) ที่เก็บไฟล์ฐานข้อมูลใบหน้า (private bucket) ────────────────────
 insert into storage.buckets (id, name, public) values ('stss-data', 'stss-data', false)
 on conflict (id) do update set public = false;

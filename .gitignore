@@ -4,3 +4,5 @@ admins.json
 admins.json.bak-*
 data/*.npz*
 data/*.npz*
+.venv/
+.venv/
