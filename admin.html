@@ -6,6 +6,9 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#04050a">
 <meta name="color-scheme" content="dark light">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>STSS STUDIO · ระบบจัดการหลังบ้าน</title>
 <script>
 /* ใช้ key เดียวกับเว็บหลัก (stss_theme) ธีมที่เลือกไว้จะตามกันทั้งสองหน้า */
@@ -304,6 +307,62 @@ main{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 .ali .acts{display:flex;flex-wrap:wrap;gap:6px}
 .ali .acts .btn{padding:6px 12px;font-size:.82rem}
 .tag.off{color:var(--amber);border-color:rgba(var(--amber-rgb),.6)}
+
+/* ── จุดสถานะกระพริบ (แทนอิโมจิ) ── */
+.pulse{--c:var(--ok);--cr:var(--ok-rgb);display:inline-block;flex:none;width:14px;height:14px;border-radius:50%;vertical-align:middle;background:var(--c);box-shadow:0 0 0 0 rgba(var(--cr),.55),0 0 12px rgba(var(--cr),.75);animation:ping 1.7s cubic-bezier(0,0,.2,1) infinite,blink 1.7s ease-in-out infinite}
+.pulse.warn{--c:var(--amber);--cr:var(--amber-rgb)}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(var(--cr),.55),0 0 12px rgba(var(--cr),.75)}70%,100%{box-shadow:0 0 0 12px rgba(var(--cr),0),0 0 12px rgba(var(--cr),.75)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+.todo-s{display:flex;gap:14px;align-items:center;min-width:0}
+.todo-s .pulse{width:16px;height:16px}
+.wl-st{display:inline-flex;align-items:center;gap:10px;font-weight:600;color:var(--ok);font-size:1.02rem}
+.wl-st.warn{color:var(--amber)}
+
+/* ── นาฬิกาเรียลไทม์ (เวลาไทย) ── */
+.clk{display:inline-flex;align-items:center;gap:14px;flex-wrap:wrap;padding:8px 18px;border-radius:16px;background:var(--sunk);border:1px solid var(--bd);box-shadow:0 0 22px rgba(var(--ac-rgb),calc(.14*var(--gl)))}
+.clk-t{display:inline-flex;align-items:baseline;font-weight:700;font-size:clamp(1.55rem,5.6vw,2.2rem);line-height:1.1;color:var(--ac);text-shadow:0 0 14px rgba(var(--ac-rgb),calc(.6*var(--gl)))}
+.clk .dg{display:inline-block;width:.64em;text-align:center}
+.clk .sp{display:inline-block;width:.3em;text-align:center;opacity:.7}
+.clk .ms{font-size:.58em;color:var(--mu);text-shadow:none;margin-left:.2em}
+.clk.noms .ms{display:none}
+.clk-i{display:grid;line-height:1.3;font-size:.78rem;color:var(--mu)}
+.clk-i b{font-weight:500;color:var(--tx);font-size:.85rem}
+
+/* ── รูปโปรไฟล์ ── */
+.dh-avw{position:relative;flex:none}
+.top .me{cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.top .me:hover{border-color:var(--ac);box-shadow:0 0 16px rgba(var(--ac-rgb),calc(.25*var(--gl)))}
+.top .me:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.top .me i.has{padding:2px}.dh-av.has{padding:3px}
+.top .me i.has img,.dh-av.has img,.wl-av.has img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.wl-av.has{padding:0;overflow:hidden}
+.dh-av.bump{animation:rbMove 4s linear infinite,bump .8s cubic-bezier(.2,.8,.2,1)}
+@keyframes bump{30%{transform:scale(1.14) rotate(-3deg)}100%{transform:none}}
+.av-edit{position:absolute;right:-5px;bottom:-5px;width:30px;height:30px;padding:0;border-radius:50%;display:grid;place-items:center;border:3px solid var(--pn-solid);background:var(--pri);color:var(--pri-ink);cursor:pointer;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.av-edit:hover{transform:scale(1.15) rotate(-8deg)}
+.av-edit:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.av-edit svg{width:14px;height:14px}
+.avm{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:16px;background:var(--ov);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+.avm.on{display:flex}
+.avm-box{width:min(420px,100%);max-height:94dvh;overflow:auto;text-align:center;padding:24px 22px 20px;background:var(--pn-solid);border:1px solid var(--bd);border-radius:24px;box-shadow:var(--shadow),0 0 60px rgba(var(--ac-rgb),.18);animation:modalIn .35s cubic-bezier(.34,1.56,.64,1)}
+.avm-box h3{margin:0 0 4px;font-size:1.2rem;font-weight:700}
+.avm-stage{position:relative;width:min(280px,100%);aspect-ratio:1;margin:16px auto 12px;border-radius:22px;overflow:hidden;background:var(--sunk);border:1px solid var(--fill-bd);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.avm-stage.drag{cursor:grabbing}
+.avm-stage.over{border-color:var(--ac);box-shadow:0 0 0 3px rgba(var(--ac-rgb),.25)}
+.avm-stage:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.avm-stage img{position:absolute;max-width:none;pointer-events:none}
+.avm-stage::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,.52),inset 0 0 0 2px rgba(255,255,255,.85);pointer-events:none}
+.avm-stage.noimg::after{display:none}
+.avm-empty{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;padding:20px;color:var(--mu);font-size:.9rem;cursor:pointer}
+.avm-empty svg{width:34px;height:34px;color:var(--ac)}
+.avm-zoom{display:flex;align-items:center;gap:10px;width:min(280px,100%);margin:0 auto 14px;color:var(--mu)}
+.avm-zoom input{flex:1;accent-color:var(--ac)}
+.avm-prev{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:16px;color:var(--mu);font-size:.8rem}
+.avp{display:grid;place-items:center;border-radius:50%;padding:3px;overflow:hidden;background:var(--rb);background-size:300% 100%;animation:rbMove 4s linear infinite;flex:none}
+.avp canvas{width:100%;height:100%;border-radius:50%;display:block}
+.avp b{font-weight:800;color:#111}
+.avm-b{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.avm-b .btn{flex:1 1 120px}
 </style>
 </head>
 <body>
@@ -313,13 +372,17 @@ main{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
     <symbol id="i-face" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 10v1M15 10v1M9.5 15c1.5 1.3 3.5 1.3 5 0"/></symbol>
     <symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M3 16l5-5 3 3 5-6 5 5"/></symbol>
+    <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></symbol>
   </defs>
 </svg>
 <div class="bg" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div></div>
 
 <header class="top">
   <div class="brand"><b>STSS</b>STUDIO <i>ADMIN</i></div>
-  <div class="me" id="meChip" hidden><i id="meAv">A</i><span id="meName"></span></div>
+  <div class="me" id="meChip" role="button" tabindex="0" title="เปลี่ยนรูปโปรไฟล์" hidden><i id="meAv">A</i><span id="meName"></span></div>
   <a class="btn" id="siteBtn" href="https://www.stss.space">← ไปเว็บหลัก</a>
   <button class="btn" id="refBtn" type="button" hidden>รีเฟรช</button>
   <button class="btn danger" id="outBtn" type="button" hidden>ออกจากระบบ</button>
@@ -359,7 +422,8 @@ main{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   <div id="app" hidden>
     <section class="panel dash">
       <div class="dh">
-        <div class="dh-l"><div class="dh-av" id="dAv">A</div><div style="min-width:0"><div class="mu sm">สวัสดี</div><h2 id="dName" style="margin:0"></h2><div class="chips" id="dChips"></div></div></div>
+        <div class="dh-l"><div class="dh-avw"><div class="dh-av" id="dAv">A</div><button class="av-edit" id="avBtn" type="button" aria-label="เปลี่ยนรูปโปรไฟล์" title="เปลี่ยนรูปโปรไฟล์"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cam"/></svg></button></div><div style="min-width:0"><div class="mu sm">สวัสดี</div><h2 id="dName" style="margin:0"></h2><div class="chips" id="dChips"></div></div></div>
+        <div class="clk" id="clk" role="img" aria-label="นาฬิกาเวลาไทย"><span class="clk-t" id="clkT" aria-hidden="true"></span><span class="clk-i"><b>เวลาไทย (UTC+7)</b><span id="clkD"></span></span></div>
         <button class="btn" id="reloadBtn" type="button">โหลดฐานข้อมูลใบหน้าใหม่</button>
       </div>
       <div class="warnbar" id="pwWarn" hidden>⚠ ตอนนี้เข้าด้วย<b>รหัสผ่านอย่างเดียว</b> — ยังไม่ได้ลงทะเบียนใบหน้าแอดมิน (ทำตาม README หัวข้อ “ใบหน้าแอดมิน” แล้วจะมีขั้นสแกนใบหน้าและชื่อของแต่ละคนในบันทึก)</div>
@@ -475,6 +539,19 @@ main{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
     <button class="btn pri wl-go" id="wlGo" type="button">เริ่มทำงาน</button>
   </div>
 </div>
+<!-- ตัวแก้รูปโปรไฟล์ -->
+<div class="avm" id="avm" role="dialog" aria-modal="true" aria-labelledby="avT">
+  <div class="avm-box">
+    <h3 id="avT">รูปโปรไฟล์ของคุณ</h3>
+    <p class="mu sm" style="margin:0" id="avHint">เลือกรูป แล้วลากเพื่อจัดตำแหน่ง · เลื่อนแถบหรือบีบนิ้วเพื่อซูม</p>
+    <div class="avm-stage noimg" id="avStage" tabindex="0" aria-label="พื้นที่จัดตำแหน่งรูป ลากเพื่อเลื่อน ใช้ปุ่มลูกศรเลื่อน และ + - เพื่อซูม"><div class="avm-empty" id="avEmpty"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cam"/></svg><span>แตะเพื่อเลือกรูป<br>หรือลากไฟล์มาวางที่นี่</span></div><img id="avImg" alt="" hidden draggable="false"></div>
+    <div class="avm-zoom"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-minus"/></svg><input type="range" id="avZoom" min="1" max="4" step="0.01" value="1" aria-label="ซูม" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"/></svg></div>
+    <div class="avm-prev"><span class="avp" id="avPv1" style="width:54px;height:54px"><canvas width="108" height="108" hidden></canvas><b></b></span><span class="avp" id="avPv2" style="width:30px;height:30px"><canvas width="60" height="60" hidden></canvas><b style="font-size:.8rem"></b></span><span>ตัวอย่างที่จะแสดง</span></div>
+    <input type="file" id="avFile" accept="image/jpeg,image/png,image/webp" hidden>
+    <div class="avm-b"><button class="btn" id="avPick" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-upload"/></svg>เลือกรูป…</button><button class="btn danger" id="avDel" type="button" hidden>ลบรูปปัจจุบัน</button></div>
+    <div class="avm-b" style="margin-top:8px"><button class="btn" id="avCancel" type="button">ยกเลิก</button><button class="btn pri" id="avSave" type="button" disabled>บันทึกรูป</button></div>
+  </div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 <div class="credit">พัฒนาโดย <b>STSS STUDIO</b> · <a href="mailto:stss_studio@stss.ac.th">stss_studio@stss.ac.th</a></div>
 
@@ -513,7 +590,7 @@ function showModal({ kind = "info", title = "", msg = "", buttons = [{ label: "�
   });
 }
 const popup = (kind, title, msg) => showModal({ kind, title, msg, auto: kind === "ok" ? 2600 : 0 });
-const lock = () => { document.body.style.overflow = $("#md").classList.contains("on") || $("#wl").classList.contains("on") ? "hidden" : ""; };
+const lock = () => { document.body.style.overflow = $("#md").classList.contains("on") || $("#wl").classList.contains("on") || $("#avm").classList.contains("on") ? "hidden" : ""; };
 $("#md").onclick = e => { if (e.target.id === "md") closeModal(false); };
 function toast(t) { const e = $("#toast"); e.textContent = t; e.classList.add("on"); clearTimeout(tTimer); tTimer = setTimeout(() => e.classList.remove("on"), 1800); }
 
@@ -563,7 +640,7 @@ const tmSet = o => { $("#tm").classList.toggle("open", o); $("#tmBtn").setAttrib
 $("#tmBtn").onclick = e => { e.stopPropagation(); tmSet(!$("#tm").classList.contains("open")); };
 document.querySelectorAll(".tm-opt").forEach(b => b.onclick = () => { applyTheme(b.dataset.t, true); tmSet(false); toast("เปลี่ยนธีมเป็น “" + TN[b.dataset.t] + "” แล้ว"); });
 document.addEventListener("click", e => { if (!e.target.closest("#tm")) tmSet(false); });
-addEventListener("keydown", e => { if (e.key === "Escape") { if ($("#md").classList.contains("on")) closeModal(false); else tmSet(false); } });
+addEventListener("keydown", e => { if (e.key === "Escape") { if ($("#md").classList.contains("on")) closeModal(false); else if ($("#avm").classList.contains("on")) closeAv(); else tmSet(false); } });
 
 /* รูปที่โหลดไม่ขึ้น → ป้ายบอกชัด ๆ แทนช่องว่าง/เครื่องหมาย ? */
 document.addEventListener("error", e => { const t = e.target; if (t.tagName === "IMG" && t.dataset.fb) t.replaceWith(Object.assign(document.createElement("span"), { innerHTML: PH }).firstChild); }, true);
@@ -579,12 +656,12 @@ function toLogin() {
   try { sessionStorage.removeItem("stss_admin_tok"); sessionStorage.removeItem("stss_admin_me"); } catch {}
   $("#app").hidden = true; $("#login").hidden = false; $("#pwStep").hidden = false; $("#faceStep").hidden = true;
   ["refBtn", "outBtn", "meChip"].forEach(i => $("#" + i).hidden = true); loaded = {}; ST = null; H = { headers: [], rows: [] }; AN = null; ANN = [];
-  closeWelcome();
+  closeWelcome(); closeAv(); stopClock();
 }
 function toApp(stats) {
-  const m = stats.me; ME = { name: m.name, role: m.role, mode: m.mode };
+  const m = stats.me; ME = { name: m.name, role: m.role, mode: m.mode, avatar: m.avatar || "" };
   $("#login").hidden = true; $("#app").hidden = false; ["refBtn", "outBtn", "meChip"].forEach(i => $("#" + i).hidden = false);
-  loaded = {}; renderStats(stats); setTab(curTab);
+  loaded = {}; renderStats(stats); setTab(curTab); startClock();
 }
 async function enter(d) {                       // d = { token, name, role, mode }
   TOK = d.token;
@@ -664,10 +741,13 @@ $("#outBtn").onclick = async () => {
 function closeWelcome() { $("#wl").classList.remove("on"); lock(); }
 function showWelcome() {
   const me = ME || { name: "admin", mode: "" }, face = me.mode === "face";
-  $("#wlAv").textContent = ini(me.name); $("#wlN").textContent = me.name;
+  paintAv($("#wlAv"), me.name, me.avatar); $("#wlN").textContent = me.name;
   $("#wlC").innerHTML = (me.role ? `<span class="chip">${esc(me.role)}</span>` : "") + (face ? '<span class="chip ok">ยืนยันใบหน้าแล้ว</span>' : '<span class="chip warn">เข้าด้วยรหัสผ่านอย่างเดียว</span>');
   const iss = issues();
-  $("#wlM").textContent = (iss.length ? `มี ${iss.length} เรื่องที่ควรตรวจ: ${iss[0].t}` : "ระบบทำงานปกติ 🎉") + "\nทุกการกระทำของคุณถูกบันทึกลงฐานข้อมูลเพื่อความปลอดภัย";
+  const wm = $("#wlM"), st = document.createElement("span"), dot = document.createElement("span");      // จุดสถานะกระพริบ (เขียว = ปกติ · เหลือง = มีเรื่องที่ควรตรวจ)
+  st.className = "wl-st" + (iss.length ? " warn" : ""); dot.className = "pulse" + (iss.length ? " warn" : ""); dot.setAttribute("aria-hidden", "true");
+  st.append(dot, iss.length ? `มี ${iss.length} เรื่องที่ควรตรวจ: ${iss[0].t}` : "ระบบทำงานปกติ");
+  wm.textContent = ""; wm.append(st, document.createTextNode("\nทุกการกระทำของคุณถูกบันทึกลงฐานข้อมูลเพื่อความปลอดภัย"));
   const fx = $("#wlFx"); fx.innerHTML = "";
   for (let i = 0; i < 44; i++) { const el = document.createElement("i"); el.style.cssText = `--r:${Math.round(i * 360 / 44 + Math.random() * 6)}deg;--d:${150 + Math.round(Math.random() * 300)}px;--h:${Math.round(i * 360 / 44)};--dl:${(Math.random() * 0.4).toFixed(2)}s`; fx.append(el); }
   $("#wl").classList.add("on"); lock(); setTimeout(() => $("#wlGo").focus(), 60);
@@ -680,7 +760,7 @@ function upt(s) { const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 36
 let ST = null;                                   // ST = ผลจาก /api/admin/stats ล่าสุด
 function renderStats(s) {
   ST = s; const h = s.hidden, face = ME && ME.mode === "face";
-  $("#meName").textContent = ME.name; $("#meAv").textContent = ini(ME.name); $("#dName").textContent = ME.name; $("#dAv").textContent = ini(ME.name);
+  $("#meName").textContent = ME.name; $("#dName").textContent = ME.name; if (typeof s.me.avatar === "string") ME.avatar = s.me.avatar; paintAvAll();
   const exp = new Date(s.me.expires_at * 1000).toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" });
   $("#dChips").innerHTML = (ME.role ? `<span class="chip">${esc(ME.role)}</span>` : "") + (face ? '<span class="chip ok">ยืนยันใบหน้าแล้ว</span>' : '<span class="chip warn">รหัสผ่านอย่างเดียว</span>') + `<span class="chip">เซสชันหมดอายุ ${exp} น.</span>`;
   $("#pwWarn").hidden = face;
@@ -710,8 +790,8 @@ function issues() {                              // เรื่องที่�
 }
 function renderTodo() {
   const el = $("#todo"); if (!ST) return; const it = issues();
-  if (it.length) { el.className = "todo hot"; el.innerHTML = `<div><b>มี ${it.length} เรื่องที่ควรตรวจ</b><div class="mu sm">${it.map(x => esc(x.t)).join(" · ")}</div></div><button class="btn warn" type="button" data-go="${it[0].go}">${it[0].go === "hid" ? "ไปดูรูปที่ซ่อน" : "ดูตั้งค่าระบบ"}</button>`; }
-  else { el.className = "todo"; el.innerHTML = '<div><b>ระบบทำงานปกติ 🎉</b><div class="mu sm">ไม่มีเรื่องที่ต้องจัดการ</div></div>'; }
+  if (it.length) { el.className = "todo hot"; el.innerHTML = `<div class="todo-s"><span class="pulse warn" aria-hidden="true"></span><div><b>มี ${it.length} เรื่องที่ควรตรวจ</b><div class="mu sm">${it.map(x => esc(x.t)).join(" · ")}</div></div></div><button class="btn warn" type="button" data-go="${it[0].go}">${it[0].go === "hid" ? "ไปดูรูปที่ซ่อน" : "ดูตั้งค่าระบบ"}</button>`; }
+  else { el.className = "todo"; el.innerHTML = '<div class="todo-s"><span class="pulse" aria-hidden="true"></span><div><b>ระบบทำงานปกติ</b><div class="mu sm">ไม่มีเรื่องที่ต้องจัดการ</div></div></div>'; }
 }
 $("#todo").onclick = e => { const b = e.target.closest("[data-go]"); if (b) { setTab(b.dataset.go); $("#tabs").scrollIntoView({ behavior: "smooth", block: "start" }); } };
 function renderHealth() {
@@ -1063,6 +1143,160 @@ function renderCfg(s) {
   ];
   $("#cfgBox").innerHTML = R.map(([on, k, h, yes, no]) => `<div><span class="dot ${on ? "on" : ""}"></span><div><b><code>${esc(k)}</code> ${on ? (yes || "ตั้งแล้ว") : (no || "ยังไม่ได้ตั้ง")}</b><div class="mu sm">${esc(h)}</div></div></div>`).join("");
 }
+
+/* ───────── นาฬิกาเรียลไทม์ (เวลาไทย UTC+7: ชม:นาที:วินาที.มิลลิวินาที) ───────── */
+const RM = matchMedia("(prefers-reduced-motion:reduce)").matches;     // ผู้ตั้งค่าลดการเคลื่อนไหว: เดินวินาทีละครั้ง ซ่อนมิลลิวินาที
+const WD_TH = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"], MON_TH = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+let clkRaf = 0, clkTo = 0, clkEls = null, clkLast = [], clkDay = "";
+function buildClock() {                                  // สร้างช่องตัวเลขครั้งเดียว (แต่ละหลักกว้างเท่ากัน ตัวเลขจึงไม่สั่น) แล้วเปลี่ยนเฉพาะหลักที่เปลี่ยนจริง
+  const T = $("#clkT"); T.textContent = ""; clkEls = []; clkLast = []; clkDay = "";
+  const dg = () => { const s = document.createElement("span"); s.className = "dg"; s.textContent = "0"; clkEls.push(s); return s; };
+  const sp = t => { const s = document.createElement("span"); s.className = "sp"; s.textContent = t; return s; };
+  T.append(dg(), dg(), sp(":"), dg(), dg(), sp(":"), dg(), dg());
+  const ms = document.createElement("span"); ms.className = "ms"; ms.append(sp("."), dg(), dg(), dg()); T.append(ms);
+  $("#clk").classList.toggle("noms", RM);
+}
+function clockTick() {
+  const t = new Date(Date.now() + 7 * 3600e3);           // เลื่อนเป็นเวลาไทยแล้วอ่านด้วย getUTC* — ไม่ขึ้นกับเขตเวลาของเครื่อง
+  const v = String(t.getUTCHours()).padStart(2, "0") + String(t.getUTCMinutes()).padStart(2, "0") + String(t.getUTCSeconds()).padStart(2, "0") + String(t.getUTCMilliseconds()).padStart(3, "0");
+  for (let i = 0; i < 9; i++) if (clkLast[i] !== v[i]) { clkEls[i].textContent = v[i]; clkLast[i] = v[i]; }
+  const day = t.getUTCFullYear() + "-" + t.getUTCMonth() + "-" + t.getUTCDate();
+  if (day !== clkDay) { clkDay = day; $("#clkD").textContent = `วัน${WD_TH[t.getUTCDay()]}ที่ ${t.getUTCDate()} ${MON_TH[t.getUTCMonth()]} ${t.getUTCFullYear() + 543}`; }
+  if (RM) clkTo = setTimeout(clockTick, 1000 - t.getUTCMilliseconds()); else clkRaf = requestAnimationFrame(clockTick);
+}
+function stopClock() { cancelAnimationFrame(clkRaf); clearTimeout(clkTo); clkRaf = clkTo = 0; }
+function startClock() { stopClock(); if (!clkEls) buildClock(); clockTick(); }
+
+/* ───────── รูปโปรไฟล์ (เลือกรูป → ลาก/ซูมจัดตำแหน่ง → ครอปจัตุรัสบนเครื่อง → เซิร์ฟเวอร์ย่อ/ตรวจซ้ำก่อนเก็บ) ───────── */
+let avPainted = "";
+function paintAv(el, name, src) {                        // src = data-URL ที่เซิร์ฟเวอร์ทำเอง (ตั้งผ่าน .src เท่านั้น ไม่ใช้ innerHTML)
+  if (!el) return; el.textContent = "";
+  if (src) { const im = new Image(); im.alt = ""; im.draggable = false; im.src = src; el.append(im); } else el.textContent = ini(name);
+  el.classList.toggle("has", !!src);
+}
+function paintAvAll() {
+  const n = ME ? ME.name : "A", s = (ME && ME.avatar) || "", key = n + "|" + s.length + "|" + s.slice(-40);
+  if (key === avPainted) return; avPainted = key;       // รูปเดิม = ไม่วาดซ้ำ (กันรูปกระพริบทุกครั้งที่รีเฟรชตัวเลข)
+  paintAv($("#meAv"), n, s); paintAv($("#dAv"), n, s); paintAv($("#wlAv"), n, s);
+}
+const AVS = { img: null, nw: 0, nh: 0, z: 1, ox: 0, oy: 0, dirty: false, ptr: new Map(), pinch: null, drag: null };
+const avSize = () => $("#avStage").clientWidth || 280;
+const avScale = () => avSize() / Math.min(AVS.nw, AVS.nh) * AVS.z;      // z=1 → รูปเต็มช่องพอดี (ด้านสั้นชนขอบ)
+function avClamp() {
+  const S = avSize(), sc = avScale(), mx = Math.max(0, AVS.nw * sc / 2 - S / 2), my = Math.max(0, AVS.nh * sc / 2 - S / 2);
+  AVS.ox = Math.min(mx, Math.max(-mx, AVS.ox)); AVS.oy = Math.min(my, Math.max(-my, AVS.oy));
+}
+function avCrop(cv, px) {                                // วาดส่วนที่มองเห็นในช่องจัตุรัสลงแคนวาส px×px
+  const S = avSize(), sc = avScale(), L = S / 2 - AVS.nw * sc / 2 + AVS.ox, T = S / 2 - AVS.nh * sc / 2 + AVS.oy;
+  if (cv.width !== px) cv.width = cv.height = px;
+  const g = cv.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, px, px); g.imageSmoothingQuality = "high";
+  g.drawImage(AVS.img, -L / sc, -T / sc, S / sc, S / sc, 0, 0, px, px);
+}
+function avPreview() {
+  ["avPv1", "avPv2"].forEach(id => {
+    const w = $("#" + id), cv = w.querySelector("canvas"), b = w.querySelector("b");
+    cv.hidden = !AVS.img; b.hidden = !!AVS.img; b.textContent = ini(ME && ME.name);
+    if (AVS.img) avCrop(cv, cv.width);
+  });
+}
+function avUi() { $("#avSave").disabled = !(AVS.img && AVS.dirty); }
+function avRender() {
+  if (AVS.img) {
+    avClamp(); const S = avSize(), sc = avScale(), w = AVS.nw * sc, h = AVS.nh * sc, st = $("#avImg").style;
+    st.width = w + "px"; st.height = h + "px"; st.left = (S / 2 - w / 2 + AVS.ox) + "px"; st.top = (S / 2 - h / 2 + AVS.oy) + "px";
+  }
+  avPreview();
+}
+function avSetZoom(z) {
+  if (!AVS.img) return; z = Math.min(4, Math.max(1, z)); const k = z / AVS.z;
+  AVS.ox *= k; AVS.oy *= k; AVS.z = z; $("#avZoom").value = z; AVS.dirty = true; avRender(); avUi();
+}
+function avLoad(src, fromFile) {
+  return new Promise((res, rej) => {
+    const im = $("#avImg");
+    im.onload = () => {
+      AVS.img = im; AVS.nw = im.naturalWidth; AVS.nh = im.naturalHeight; AVS.z = 1; AVS.ox = AVS.oy = 0; AVS.dirty = !!fromFile;
+      im.hidden = false; $("#avEmpty").hidden = true; $("#avStage").classList.remove("noimg"); $("#avZoom").disabled = false; $("#avZoom").value = 1;
+      avRender(); avUi(); res();
+    };
+    im.onerror = () => rej(new Error("load")); im.src = src;
+  });
+}
+async function avFromFile(f) {
+  if (!f) return;
+  if (!/^image\/(jpeg|png|webp)$/.test(f.type)) return popup("warn", "ใช้ไฟล์นี้ไม่ได้", "เลือกรูป JPEG, PNG หรือ WebP");
+  if (f.size > 15 * 1024 * 1024) return popup("warn", "ไฟล์ใหญ่เกินไป", "เลือกรูปที่ไม่เกิน 15 MB");
+  const url = URL.createObjectURL(f);
+  try { await avLoad(url, true); }
+  catch { popup("err", "เปิดรูปนี้ไม่ได้", "ไฟล์อาจเสีย หรือเป็นรูปแบบที่เบราว์เซอร์ไม่รองรับ (เช่น HEIC) — ลองใช้รูป JPEG หรือ PNG"); }
+  finally { setTimeout(() => URL.revokeObjectURL(url), 60000); }
+}
+async function openAv() {
+  if (!ME || $("#app").hidden) return;
+  Object.assign(AVS, { img: null, z: 1, ox: 0, oy: 0, dirty: false, ptr: new Map(), pinch: null, drag: null });
+  const im = $("#avImg"); im.hidden = true; im.removeAttribute("src");
+  $("#avEmpty").hidden = false; $("#avStage").classList.add("noimg"); $("#avStage").classList.remove("drag", "over"); $("#avZoom").disabled = true; $("#avZoom").value = 1;
+  $("#avDel").hidden = !ME.avatar;
+  $("#avHint").textContent = ME.mode === "face" ? "เลือกรูป แล้วลากเพื่อจัดตำแหน่ง · เลื่อนแถบหรือบีบนิ้วเพื่อซูม" : "เข้าด้วยรหัสผ่านอย่างเดียว — รูปนี้ใช้ร่วมกันทุกคนที่เข้าด้วยรหัสผ่าน (ถ้าลงทะเบียนใบหน้าแล้วจะแยกเป็นรายคน)";
+  $("#avm").classList.add("on"); lock(); avUi(); avPreview();
+  setTimeout(() => $("#avPick").focus(), 40);
+  if (ME.avatar) { try { await avLoad(ME.avatar, false); } catch {} }
+}
+function closeAv() {
+  const m = $("#avm"); if (!m.classList.contains("on")) return;
+  m.classList.remove("on"); lock(); AVS.img = null; const im = $("#avImg"); im.hidden = true; im.removeAttribute("src");
+}
+$("#avBtn").onclick = openAv;
+$("#meChip").onclick = openAv;
+$("#meChip").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openAv(); } };
+$("#avPick").onclick = () => $("#avFile").click();
+$("#avEmpty").onclick = () => $("#avFile").click();
+$("#avFile").onchange = e => { const f = e.target.files[0]; e.target.value = ""; avFromFile(f); };
+$("#avCancel").onclick = closeAv;
+$("#avm").onclick = e => { if (e.target.id === "avm") closeAv(); };
+$("#avZoom").oninput = e => avSetZoom(+e.target.value);
+{
+  const st = $("#avStage");
+  st.onpointerdown = e => {
+    if (!AVS.img) return; st.setPointerCapture(e.pointerId); AVS.ptr.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (AVS.ptr.size === 1) { AVS.drag = { x: e.clientX, y: e.clientY, ox: AVS.ox, oy: AVS.oy }; st.classList.add("drag"); }
+    else if (AVS.ptr.size === 2) { const [a, b] = [...AVS.ptr.values()]; AVS.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: AVS.z }; AVS.drag = null; }
+  };
+  st.onpointermove = e => {
+    if (!AVS.ptr.has(e.pointerId)) return; AVS.ptr.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (AVS.pinch && AVS.ptr.size >= 2) { const [a, b] = [...AVS.ptr.values()]; avSetZoom(AVS.pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / AVS.pinch.d); }
+    else if (AVS.drag) { AVS.ox = AVS.drag.ox + e.clientX - AVS.drag.x; AVS.oy = AVS.drag.oy + e.clientY - AVS.drag.y; AVS.dirty = true; avRender(); avUi(); }
+  };
+  const up = e => {
+    AVS.ptr.delete(e.pointerId); AVS.pinch = null;
+    if (AVS.ptr.size === 1) { const [p] = [...AVS.ptr.values()]; AVS.drag = { x: p.x, y: p.y, ox: AVS.ox, oy: AVS.oy }; } else { AVS.drag = null; st.classList.remove("drag"); }
+  };
+  st.onpointerup = st.onpointercancel = up;
+  st.addEventListener("wheel", e => { if (!AVS.img) return; e.preventDefault(); avSetZoom(AVS.z * Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
+  st.onkeydown = e => {
+    if (!AVS.img) return; const k = e.key, d = 12;
+    if (k === "ArrowLeft") AVS.ox += d; else if (k === "ArrowRight") AVS.ox -= d; else if (k === "ArrowUp") AVS.oy += d; else if (k === "ArrowDown") AVS.oy -= d;
+    else if (k === "+" || k === "=") return avSetZoom(AVS.z * 1.1); else if (k === "-") return avSetZoom(AVS.z / 1.1); else return;
+    e.preventDefault(); AVS.dirty = true; avRender(); avUi();
+  };
+  st.ondragover = e => { e.preventDefault(); st.classList.add("over"); };
+  st.ondragleave = () => st.classList.remove("over");
+  st.ondrop = e => { e.preventDefault(); st.classList.remove("over"); avFromFile(e.dataTransfer && e.dataTransfer.files[0]); };
+}
+$("#avSave").onclick = e => act(e.currentTarget, async () => {
+  if (!AVS.img) throw new Error("ยังไม่ได้เลือกรูป");
+  const cv = document.createElement("canvas"); avCrop(cv, 512);
+  const d = await api("/api/admin/profile/avatar", { method: "POST", body: { image: cv.toDataURL("image/jpeg", 0.9) } });
+  ME.avatar = d.avatar; paintAvAll(); closeAv();
+  const a = $("#dAv"); a.classList.remove("bump"); void a.offsetWidth; a.classList.add("bump"); setTimeout(() => a.classList.remove("bump"), 900);
+  return d;
+}, { busy: "กำลังบันทึก…", fail: "บันทึกรูปไม่สำเร็จ", ok: ["บันทึกรูปโปรไฟล์แล้ว", "รูปของคุณจะแสดงที่แถบบน การ์ดทักทาย และป๊อปอัพต้อนรับ"] });
+$("#avDel").onclick = async e => {
+  const btn = e.currentTarget;
+  const go = await showModal({ kind: "warn", title: "ลบรูปโปรไฟล์?", msg: "จะกลับไปแสดงเป็นตัวอักษรแรกของชื่อ", buttons: [{ label: "ยกเลิก", value: false }, { label: "ลบรูป", cls: "warn", value: true }] });
+  if (!go) return;
+  act(btn, async () => { await api("/api/admin/profile/avatar/delete", { method: "POST" }); ME.avatar = ""; paintAvAll(); closeAv(); }, { busy: "กำลังลบ…", fail: "ลบรูปไม่สำเร็จ", ok: "ลบรูปโปรไฟล์แล้ว" });
+};
 
 /* ───────── เริ่มต้น ───────── */
 $("#siteBtn").onclick = () => toast("กำลังไปเว็บหลัก…");

@@ -818,11 +818,115 @@ def searches_today() -> int:
     return n
 
 
+# ── รูปโปรไฟล์แอดมิน (ตาราง admin_profiles) ──
+# เป็นข้อมูลส่วนบุคคล: เก็บในฐานข้อมูลส่วนตัว เห็นได้เฉพาะแอดมินที่ล็อกอิน ไม่เอาไปใช้เทียบใบหน้า และแก้ได้เฉพาะรูปของตัวเอง (กุญแจมาจาก session ไม่ใช่จากที่หน้าเว็บส่งมา)
+AVATAR_MAX_CHARS = 2_000_000           # ขนาดข้อความ data-URL สูงสุดที่รับ (หน้าเว็บครอป+ย่อมาก่อน ปกติไม่เกิน ~150 KB)
+AVATAR_MAX_PIXELS = 40_000_000         # กันไฟล์ภาพบวม (decompression bomb)
+AVATAR_SIZE = 256
+AV_CACHE: dict = {}                    # key -> (เวลาที่อ่าน, data-URL) — กันยิงฐานข้อมูลทุกครั้งที่รีเฟรชตัวเลข
+
+
+def _avatar_key(a: dict) -> str:
+    return a["aid"] or "_pw"           # เข้าด้วยใบหน้า = ต่อคน · เข้าด้วยรหัสผ่านอย่างเดียว = ใช้ร่วมกันรูปเดียว
+
+
+def avatar_get(a: dict) -> str:
+    if not supa.configured():
+        return ""
+    key, c = _avatar_key(a), AV_CACHE.get(_avatar_key(a))
+    if c and time.time() - c[0] < 300:
+        return c[1]
+    try:
+        rows = supa.select("admin_profiles", {"select": "avatar", "id": f"eq.{key}", "limit": 1})
+        v = (rows[0].get("avatar") or "") if rows else ""
+    except Exception as e:                                # ตารางยังไม่มี/ฐานข้อมูลสะดุด: ห้ามทำให้หน้าแดชบอร์ดพัง — ใช้ค่าเดิมแล้วลองใหม่ใน 1 นาที
+        print(f"[db] อ่านรูปโปรไฟล์ไม่สำเร็จ: {str(e)[:160]}", flush=True)
+        v = c[1] if c else ""
+        AV_CACHE[key] = (time.time() - 240, v)
+        return v
+    AV_CACHE[key] = (time.time(), v)
+    return v
+
+
+def _avatar_process(data_url: str) -> str:
+    """รับ data-URL ของรูป → เปิดด้วย PIL (ไม่เชื่อไฟล์ที่ส่งมา) → หมุนตาม EXIF → ครอปจัตุรัสกลางภาพ → ย่อ 256×256 → JPEG (ตัด metadata ทิ้ง)"""
+    m = re.match(r"^data:image/(?:jpeg|jpg|png|webp|gif);base64,([A-Za-z0-9+/=\s]+)$", data_url or "")
+    if not m:
+        raise HTTPException(400, "ไฟล์รูปไม่ถูกต้อง — ใช้ได้เฉพาะ JPEG / PNG / WebP")
+    try:
+        raw = base64.b64decode(m.group(1))
+        im = Image.open(io.BytesIO(raw))
+        if im.width * im.height > AVATAR_MAX_PIXELS:
+            raise HTTPException(413, "รูปมีขนาดพิกเซลใหญ่เกินไป")
+        im = ImageOps.exif_transpose(im)
+        if im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info):
+            im = im.convert("RGBA")
+            bg = Image.new("RGB", im.size, (255, 255, 255))
+            bg.paste(im, mask=im.split()[3])
+            im = bg
+        else:
+            im = im.convert("RGB")
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(400, "เปิดไฟล์รูปนี้ไม่ได้ — ลองรูป JPEG หรือ PNG อื่น")
+    w, h = im.size
+    side = min(w, h)
+    left, top = (w - side) // 2, (h - side) // 2
+    im = im.crop((left, top, left + side, top + side)).resize((AVATAR_SIZE, AVATAR_SIZE), Image.LANCZOS)
+    buf = io.BytesIO()
+    im.save(buf, "JPEG", quality=85, optimize=True)
+    return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+def _avatar_fail(a: dict, what: str, e: "supa.SupaError"):
+    audit(a["name"], a["ip"], what, f"ไม่สำเร็จ: {e.message[:160]}", False)
+    hint = " — ยังไม่ได้สร้างตาราง admin_profiles? รันไฟล์ supabase_schema.sql ใน Supabase SQL Editor อีกครั้ง" if e.status in (403, 404) else ""
+    return HTTPException(502, f"{what}ไม่สำเร็จ: {e.message[:160]}{hint}")
+
+
+class AvatarReq(BaseModel):
+    image: str = Field(min_length=30, max_length=AVATAR_MAX_CHARS)
+
+
+@app.post("/api/admin/profile/avatar")
+def admin_avatar_set(request: Request, body: AvatarReq, x_admin_token: str = Header("")):
+    a = admin_auth(request, x_admin_token)
+    _need_db()
+    try:
+        img = _avatar_process(body.image)
+    except HTTPException as e:
+        audit(a["name"], a["ip"], "เปลี่ยนรูปโปรไฟล์", e.detail, False)
+        raise
+    key = _avatar_key(a)
+    try:
+        supa.insert("admin_profiles", {"id": key, "name": a["name"][:80], "avatar": img, "updated_at": utc_now()}, upsert_on="id")
+    except supa.SupaError as e:
+        raise _avatar_fail(a, "บันทึกรูปโปรไฟล์", e)
+    AV_CACHE[key] = (time.time(), img)
+    audit(a["name"], a["ip"], "เปลี่ยนรูปโปรไฟล์", f"ขนาดไฟล์ {len(img) // 1024} KB")
+    return {"ok": True, "avatar": img}
+
+
+@app.post("/api/admin/profile/avatar/delete")
+def admin_avatar_delete(request: Request, x_admin_token: str = Header("")):
+    a = admin_auth(request, x_admin_token)
+    _need_db()
+    key = _avatar_key(a)
+    try:
+        supa.delete("admin_profiles", {"id": f"eq.{key}"})
+    except supa.SupaError as e:
+        raise _avatar_fail(a, "ลบรูปโปรไฟล์", e)
+    AV_CACHE[key] = (time.time(), "")
+    audit(a["name"], a["ip"], "ลบรูปโปรไฟล์", "")
+    return {"ok": True}
+
+
 @app.get("/api/admin/stats")
 def admin_stats(request: Request, x_admin_token: str = Header("")):
     a = admin_auth(request, x_admin_token)               # เรียกถี่ (รีเฟรชตัวเลข) จึงไม่บันทึก audit
     ix = S["ix"]
-    return {"me": {"name": a["name"], "role": a["role"], "mode": a["mode"], "expires_at": a["e"]},
+    return {"me": {"name": a["name"], "role": a["role"], "mode": a["mode"], "expires_at": a["e"], "ttl": SESSION_TTL, "avatar": avatar_get(a)},
             "ready": S["fa"] is not None and len(ix["names"]) > 0, "model": MODEL, "uptime_sec": int(time.time() - STARTED),
             "photos": int(len(ix["names"])), "faces": int(len(ix["emb"])), "searchable": int(np.unique(ix["owner"]).size),
             "searches_today": searches_today(),
@@ -1248,6 +1352,28 @@ for d in ("photos", "thumbs"):
 @app.get("/")
 def home():
     return FileResponse("index.html", headers={"Cache-Control": "no-cache"})
+
+
+# ไอคอนแท็บ (โลโก้เว็บ) — ไฟล์อยู่ข้าง main.py: favicon.ico · favicon-32.png · apple-touch-icon.png (เปลี่ยนโลโก้ = เปลี่ยนไฟล์พวกนี้)
+def _icon(name: str, media: str):
+    if not os.path.exists(name):
+        raise HTTPException(404, "ไม่พบไฟล์ไอคอน")
+    return FileResponse(name, media_type=media, headers={"Cache-Control": "public, max-age=86400"})
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon_ico():
+    return _icon("favicon.ico", "image/x-icon")
+
+
+@app.get("/favicon-32.png", include_in_schema=False)
+def favicon_png():
+    return _icon("favicon-32.png", "image/png")
+
+
+@app.get("/apple-touch-icon.png", include_in_schema=False)
+def apple_touch_icon():
+    return _icon("apple-touch-icon.png", "image/png")
 
 
 ADMIN_PAGE_HEADERS = {

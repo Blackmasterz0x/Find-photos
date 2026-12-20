@@ -64,19 +64,28 @@ create table if not exists public.announcements (
 );
 create index if not exists announcements_time_idx on public.announcements (created_at desc);
 
+-- 5.1) รูปโปรไฟล์แอดมิน (แอดมินอัปโหลดเองในหน้าแอดมิน — เป็นข้อมูลส่วนบุคคล เห็นได้เฉพาะแอดมินที่ล็อกอิน)
+create table if not exists public.admin_profiles (
+  id         text primary key,                                -- = id แอดมิน (admin_faces.id) · เข้าด้วยรหัสผ่านอย่างเดียวใช้ '_pw'
+  name       text,
+  avatar     text        not null default '',                 -- รูป JPEG 256×256 เป็น data-URL (เซิร์ฟเวอร์ย่อ/ตัด metadata ให้เอง)
+  updated_at timestamptz not null default now()
+);
+
 -- ── ความปลอดภัย: เปิด RLS + ถอนสิทธิ์ anon/authenticated ──
 alter table public.search_logs   enable row level security;
 alter table public.admin_logs    enable row level security;
 alter table public.hidden_photos enable row level security;
 alter table public.admin_faces   enable row level security;
 alter table public.announcements enable row level security;
-revoke all on public.search_logs, public.admin_logs, public.hidden_photos, public.admin_faces, public.announcements from anon, authenticated;
+alter table public.admin_profiles enable row level security;
+revoke all on public.search_logs, public.admin_logs, public.hidden_photos, public.admin_faces, public.announcements, public.admin_profiles from anon, authenticated;
 
 -- ให้เซิร์ฟเวอร์ (service_role) เข้าถึงตารางเหล่านี้ได้เสมอ
 -- จำเป็นเมื่อสร้างโปรเจกต์โดยไม่ติ๊ก "Grant API access to new tables automatically" (ค่าเริ่มต้นของ Supabase ใหม่ — ตารางใหม่จะไม่มีสิทธิ์ให้ใครเลยจนกว่าจะ grant)
 -- ถ้าติ๊กไว้แล้วบรรทัดนี้ก็ไม่เสียหาย (รันซ้ำได้)
 grant usage on schema public to service_role;
-grant select, insert, update, delete on public.search_logs, public.admin_logs, public.hidden_photos, public.admin_faces, public.announcements to service_role;
+grant select, insert, update, delete on public.search_logs, public.admin_logs, public.hidden_photos, public.admin_faces, public.announcements, public.admin_profiles to service_role;
 grant usage, select on all sequences in schema public to service_role;
 
 -- 6) ที่เก็บไฟล์ฐานข้อมูลใบหน้า (private bucket) ────────────────────
