@@ -1349,7 +1349,7 @@ for d in ("photos", "thumbs"):
     app.mount(f"/{d}", StaticFiles(directory=f"data/{d}"), name=d)
 
 
-@app.get("/")
+@app.api_route("/", methods=["GET", "HEAD"])      # HEAD ด้วย: บอทเช็กเว็บ (UptimeRobot / Better Stack) ส่ง HEAD มา ไม่งั้นได้ 405 แล้วแจ้งว่าเว็บล่มทั้งที่เว็บปกติ
 def home():
     return FileResponse("index.html", headers={"Cache-Control": "no-cache"})
 
@@ -1361,17 +1361,17 @@ def _icon(name: str, media: str):
     return FileResponse(name, media_type=media, headers={"Cache-Control": "public, max-age=86400"})
 
 
-@app.get("/favicon.ico", include_in_schema=False)
+@app.api_route("/favicon.ico", methods=["GET", "HEAD"], include_in_schema=False)
 def favicon_ico():
     return _icon("favicon.ico", "image/x-icon")
 
 
-@app.get("/favicon-32.png", include_in_schema=False)
+@app.api_route("/favicon-32.png", methods=["GET", "HEAD"], include_in_schema=False)
 def favicon_png():
     return _icon("favicon-32.png", "image/png")
 
 
-@app.get("/apple-touch-icon.png", include_in_schema=False)
+@app.api_route("/apple-touch-icon.png", methods=["GET", "HEAD"], include_in_schema=False)
 def apple_touch_icon():
     return _icon("apple-touch-icon.png", "image/png")
 
@@ -1393,4 +1393,4 @@ def admin_page():
     ไม่มีลิงก์จากหน้าเว็บหลัก ผู้ใช้ทั่วไปจึงไม่เห็นทางเข้า"""
     if not os.path.exists("admin.html"):
         raise HTTPException(404, "ไม่พบไฟล์ admin.html ในเซิร์ฟเวอร์ (เช็ค .dockerignore ว่าไม่ได้ตัดไฟล์นี้ออก)")
-    return FileResponse("admin.html", media_type="text/html; charset=utf-8", headers=ADMIN_PAGE_HEADERS)
+    return FileResponse("admin.html", media_type="text/html; charset=utf-8", headers=ADMIN_PAGE_HEADERS)git add main.py
