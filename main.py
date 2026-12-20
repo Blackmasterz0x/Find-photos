@@ -1393,4 +1393,4 @@ def admin_page():
     ไม่มีลิงก์จากหน้าเว็บหลัก ผู้ใช้ทั่วไปจึงไม่เห็นทางเข้า"""
     if not os.path.exists("admin.html"):
         raise HTTPException(404, "ไม่พบไฟล์ admin.html ในเซิร์ฟเวอร์ (เช็ค .dockerignore ว่าไม่ได้ตัดไฟล์นี้ออก)")
-    return FileResponse("admin.html", media_type="text/html; charset=utf-8", headers=ADMIN_PAGE_HEADERS)git add main.py
+    return FileResponse("admin.html", media_type="text/html; charset=utf-8", headers=ADMIN_PAGE_HEADERS)
