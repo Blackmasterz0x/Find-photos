@@ -479,10 +479,10 @@ main{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 <div class="credit">พัฒนาโดย <b>STSS STUDIO</b> · <a href="mailto:stss_studio@stss.ac.th">stss_studio@stss.ac.th</a></div>
 
 <script>
-/* หน้านี้เป็นเว็บแยก (อัปขึ้นโฮสต์ไหนก็ได้ เช่น GitHub Pages / Netlify / Cloudflare Pages) ไม่ได้ถูกเสิร์ฟจากเซิร์ฟเวอร์เว็บหลัก
-   API = ที่อยู่เซิร์ฟเวอร์หลังบ้านของเว็บหลัก (ตัวที่รัน main.py) — ถ้า www.stss.space ไม่ได้ชี้ไปที่เซิร์ฟเวอร์นั้น ให้เปลี่ยนเป็น URL ของ Render
-   ฝั่ง Render ควรตั้ง ALLOWED_ORIGINS ให้มีโดเมนของหน้านี้ (หลายโดเมนคั่นด้วย ,) */
-const API = "https://www.stss.space";
+/* หน้านี้เสิร์ฟจากเซิร์ฟเวอร์เว็บหลัก (main.py) ที่ /admin — ไม่มีลิงก์จากหน้าเว็บหลัก และไม่มีรหัสผ่าน/กุญแจใดฝังอยู่ในไฟล์
+   API = ที่อยู่เซิร์ฟเวอร์หลังบ้าน — เว้นว่าง ("") = เซิร์ฟเวอร์เดียวกับที่เปิดหน้านี้ (เปิดที่ www.stss.space/admin จึงไม่ต้องตั้งอะไร และไม่ต้องใช้ ALLOWED_ORIGINS)
+   ถ้าเอาไฟล์นี้ไปโฮสต์แยก ให้ใส่เป็น "https://www.stss.space" และตั้ง ALLOWED_ORIGINS บน Render ให้มีโดเมนของหน้านี้ */
+const API = "";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let TOK = "", ME = null;

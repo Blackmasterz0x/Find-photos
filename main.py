@@ -1248,3 +1248,23 @@ for d in ("photos", "thumbs"):
 @app.get("/")
 def home():
     return FileResponse("index.html", headers={"Cache-Control": "no-cache"})
+
+
+ADMIN_PAGE_HEADERS = {
+    "Cache-Control": "no-store",                              # หน้าแอดมินไม่แคช (อัปเดตแล้วเห็นของใหม่ทันที)
+    "X-Robots-Tag": "noindex, nofollow, noarchive",           # ห้ามเสิร์ชเอ็นจินเก็บ/แสดงหน้านี้
+    "X-Frame-Options": "DENY",                                # ห้ามเว็บอื่นฝังหน้านี้ใน iframe (กันหลอกให้กดปุ่ม)
+    "Content-Security-Policy": "frame-ancestors 'none'",
+    "Referrer-Policy": "no-referrer",
+    "X-Content-Type-Options": "nosniff",
+}
+
+
+@app.get("/admin", include_in_schema=False)
+def admin_page():
+    """หน้าเว็บแอดมิน (admin.html) เปิดที่ /admin บนโดเมนเดียวกับเว็บหลัก
+    ตัวไฟล์ไม่มีรหัสผ่าน/กุญแจใดๆ — ต้องล็อกอิน (รหัสผ่าน + สแกนใบหน้า ถ้าเปิดไว้) ก่อนถึงเรียก API แอดมินได้
+    ไม่มีลิงก์จากหน้าเว็บหลัก ผู้ใช้ทั่วไปจึงไม่เห็นทางเข้า"""
+    if not os.path.exists("admin.html"):
+        raise HTTPException(404, "ไม่พบไฟล์ admin.html ในเซิร์ฟเวอร์ (เช็ค .dockerignore ว่าไม่ได้ตัดไฟล์นี้ออก)")
+    return FileResponse("admin.html", media_type="text/html; charset=utf-8", headers=ADMIN_PAGE_HEADERS)

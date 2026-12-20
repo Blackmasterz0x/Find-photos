@@ -2,7 +2,6 @@ __pycache__
 *.pyc
 .git
 # เว็บแอดมินแยกเป็นอีกเว็บ + เครื่องมือ/เอกสารที่ใช้ในเครื่อง (Codespaces) ไม่ต้องอยู่ในอิมเมจของเว็บหลัก
-admin.html
 apps_script.gs
 build_index.py
 enroll_admin.py
