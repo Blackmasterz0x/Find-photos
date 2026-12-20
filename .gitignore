@@ -6,3 +6,4 @@ data/*.npz*
 data/*.npz*
 .venv/
 .venv/
+admin-faces/
